@@ -14,6 +14,7 @@
 <p class="menuNoResults" id="menuNoResults" hidden>No menu items match.</p>
 </div>
 <a class="menuItem" href="#receipt" data-search="sample receipt scores verdict"><span class="menuWord">Sample receipt</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a class="menuItem" href="#super" data-search="battlecard csv export change watch win loss log"><span class="menuWord">Battlecard</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 <a class="menuItem" href="#pricing" data-search="pricing price cost full founding watch"><span class="menuWord">Pricing</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 <a class="menuItem" href="#notify" data-search="launch note email save notify checkout"><span class="menuWord">Launch note</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 <a class="menuItem" href="#proof" data-search="profit proof ledger csv hackmas"><span class="menuWord">Profit proof</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
@@ -180,6 +181,51 @@
 <p class="sub">Real rival pages are messy, so the parser is tested on messy text, not just the tidy sample. These labelled fixtures run through the same parser in your browser when this page loads: all caps, emoji, an HTML and script injection attempt, duplicate prices, naira, pound and euro prices, price ranges, no-space prices, navigation and footer junk, a contradictory guarantee, a very long single line, unicode text, and tabs with CRLF line breaks and a repeated line. Every fixture also checks that each evidence span slices back to its exact quote in the fixture text. The counts below are computed from that live run. If a fixture fails, it shows as failing here.</p>
 <div id="messyResult" aria-live="polite"><p class="fine">Running the messy fixtures in your browser.</p></div>
 <p class="fine">These fixtures are labelled test text written for this page, not live rival data. Context.dev is still not connected and no rival page was fetched to make them.</p>
+</section>
+
+
+<section id="super" class="paste superTools">
+<h2>Battlecard, change watch and win log</h2>
+<p class="sub">The tools sales teams pay enterprise platforms for, kept honest and local. Export the evidence receipt as CSV for a spreadsheet, turn it into a one page battlecard, compare two pastes of the same rival page to catch price and proof moves, and log deals you win or lose against each rival. Context.dev is not connected, so nothing here fetches or watches a rival page for you. Everything runs on text you paste and entries you type, saved only on this device.</p>
+<figure class="superWide"><img src="assets/rival-deal.jpg" alt="Two people shaking hands on a deal" loading="lazy"><figcaption>Built for the deal conversation, not just the teardown.</figcaption></figure>
+<div class="exportPanel">
+<h3>CSV export and battlecard</h3>
+<p>Both are built from the evidence receipt above, so parse a rival page first. The CSV carries scores, prices, promises, proof, gaps, counter offers and the character span behind each line. The battlecard turns gaps into questions you can ask in a deal, and names what pasted text cannot prove.</p>
+<div class="exportBtns">
+<button id="csvExportBtn" type="button">Download receipt CSV</button>
+<button id="battlecardBtn" type="button" class="ghostBtn">Build battlecard</button>
+<button id="battlecardCopyBtn" type="button" class="ghostBtn">Copy battlecard</button>
+</div>
+<p class="fine" id="superMsg" aria-live="polite">Sample rival text is parsed on load, so both buttons work right away.</p>
+<pre class="sourceText battlecardText" id="battlecardOut" aria-live="polite">Your battlecard will land here.</pre>
+</div>
+<div class="exportPanel">
+<h3>Change watch, two pastes</h3>
+<p>Paste last month version of a rival page and today version. The diff lists added and removed prices, promises, proof and gaps, plus the strength move. It compares only what you paste.</p>
+<label for="watchOld">Older rival text</label>
+<textarea id="watchOld" rows="5"></textarea>
+<label for="watchNew">Newer rival text</label>
+<textarea id="watchNew" rows="5"></textarea>
+<div class="exportBtns"><button id="watchBtn" type="button">Compare the two pastes</button></div>
+<div id="watchOut" aria-live="polite"><p class="fine">A sample pair is loaded so you can see a price move and a new proof line caught.</p></div>
+</div>
+<div class="exportPanel">
+<h3>Win and loss log</h3>
+<p>Log each deal against a rival and the reason it went that way. The summary shows your win rate, average deal value won and lost, and the reason you lose on most. Saved on this device only.</p>
+<form id="winLossForm" class="pasteForm">
+<label for="wlRival">Rival</label>
+<input id="wlRival" type="text" placeholder="example-rival.com" autocomplete="off">
+<label for="wlOutcome">Outcome</label>
+<select id="wlOutcome"><option value="won">Won</option><option value="lost">Lost</option></select>
+<label for="wlReason">Main reason</label>
+<select id="wlReason"><option value="price">Price</option><option value="proof">Proof</option><option value="fit">Fit</option><option value="speed">Speed</option><option value="trust">Trust</option><option value="other">Other</option></select>
+<label for="wlValue">Deal value in dollars, optional</label>
+<input id="wlValue" type="number" min="0" step="1" placeholder="290">
+<div class="pasteBtns"><button type="submit">Log this deal</button><button type="button" id="wlClear" class="ghostBtn">Clear log</button></div>
+<p class="emailMsg" id="wlMsg" aria-live="polite"></p>
+</form>
+<div id="wlOut" aria-live="polite"></div>
+</div>
 </section>
 
 <section class="how"><h2>How the live version is planned to work</h2>

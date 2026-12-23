@@ -1339,3 +1339,107 @@ export function parseExportBundle(input) {
   return { ok: validation.ok, bundle: bundle && typeof bundle === "object" ? bundle : null,
     errors: validation.errors, validation };
 }
+
+// Super upgrade: CSV export, battlecard, change watch, win loss log.
+// All local and rule based. Context.dev is not connected, so every
+// output below is built only from text the user pasted or typed.
+export function csvCell(value) {
+  const s = String(value == null ? "" : value);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+export function receiptCsv(receipt) {
+  const r = receipt || {};
+  const rows = [["section", "item", "value", "evidence", "span_start", "span_end"]];
+  const push = (section, item, value, evidence, span) => rows.push([
+    section, item, value, evidence || "",
+    span && Number.isFinite(span.start) ? span.start : "",
+    span && Number.isFinite(span.end) ? span.end : ""]);
+  push("receipt", "rival label", r.label || "", r.verdict || "");
+  push("receipt", "rival strength", Number.isFinite(r.total) ? r.total : "", "Mean of the five scores below");
+  (r.rows || []).forEach((x) => push("score", x.label, x.score, x.evidence, x.span));
+  (r.prices || []).forEach((x) => push("price", x.display, x.amount, x.evidence, x.span));
+  (r.promises || []).forEach((x) => push("promise", x.text, x.points, x.evidence, x.span));
+  (r.proof || []).forEach((x) => push("proof", x.label, "", x.evidence, x.span));
+  (r.gaps || []).forEach((x) => push("gap", x.label, "", x.detail));
+  (r.counterOffers || []).forEach((x) => push("counter offer", x.title, "", x.offer + " Based on: " + x.basedOn));
+  push("limit", "source", "pasted text only", "Context.dev is not connected. Nothing was fetched to make this file.");
+  return rows.map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
+}
+export function battlecardFromReceipt(receipt) {
+  const r = receipt || {};
+  const gaps = r.gaps || [];
+  const prices = (r.prices || []).map((x) => x.display);
+  const proofLabels = [...new Set((r.proof || []).map((x) => x.label))];
+  const traps = gaps.slice(0, 3).map((g) =>
+    "Ask where the " + g.label.toLowerCase() + " is. Their page does not show it: " + g.detail);
+  if (!traps.length) traps.push("Their page covers the proof bases we check. Compete on fit and speed, not on missing proof.");
+  const questions = [
+    prices.length ? "Their listed prices are " + prices.join(", ") + ". What would make that price feel risky to you?" : "Their page shows no clear price. What budget did you have in mind before you landed there?",
+    proofLabels.length ? "They show " + proofLabels.join(", ").toLowerCase() + ". Which of those actually matters for your decision?" : "They show no proof we can quote. What proof would you need before paying anyone?",
+    "If both offers cost the same, what would you still want checked before you commit?"
+  ];
+  const counters = (r.counterOffers || []).map((x) => x.title + ": " + x.offer);
+  const unknowns = [
+    "Layout, speed and mobile checkout cannot be read from pasted text.",
+    "Context.dev is not connected, so no rival page was fetched or watched to make this card.",
+    "Prices are only the ones quoted in the pasted text, with spans in the receipt."
+  ];
+  const sayFirst = "Rival strength " + (Number.isFinite(r.total) ? r.total : "?") + "/100 from their own words. " + (r.verdict || "");
+  const lines = ["Battlecard for " + (r.label || "rival"), "", "Say first", sayFirst, "",
+    "Traps to set with questions", ...traps.map((x) => "- " + x), "",
+    "Questions to ask", ...questions.map((x) => "- " + x), "",
+    "Counter offers ready", ...(counters.length ? counters.map((x) => "- " + x) : ["- Parse a rival page first."]), "",
+    "Honest unknowns", ...unknowns.map((x) => "- " + x)];
+  return { rival: r.label || "", strength: r.total, sayFirst, traps, questions, counters, unknowns, text: lines.join("\n") };
+}
+function setDiff(before, after) {
+  const b = new Set(before), a = new Set(after);
+  return { added: [...a].filter((x) => !b.has(x)), removed: [...b].filter((x) => !a.has(x)) };
+}
+export function diffReceipts(oldText, newText, label = "") {
+  const before = parseRivalText(oldText || "", { urlLabel: label });
+  const after = parseRivalText(newText || "", { urlLabel: label });
+  const prices = setDiff(before.prices.map((x) => x.display), after.prices.map((x) => x.display));
+  const promises = setDiff(before.promises.map((x) => x.text), after.promises.map((x) => x.text));
+  const proof = setDiff(before.proof.map((x) => x.label), after.proof.map((x) => x.label));
+  const gaps = setDiff(before.gaps.map((x) => x.label), after.gaps.map((x) => x.label));
+  const scoreDelta = (Number.isFinite(after.total) ? after.total : 0) - (Number.isFinite(before.total) ? before.total : 0);
+  const moves = prices.added.length + prices.removed.length + promises.added.length + promises.removed.length
+    + proof.added.length + proof.removed.length + gaps.added.length + gaps.removed.length;
+  const verdict = moves === 0
+    ? "No move found between these two pastes. Same prices, promises, proof and gaps."
+    : moves + " move" + (moves === 1 ? "" : "s") + " found. Rival strength moved " + (scoreDelta > 0 ? "up " : scoreDelta < 0 ? "down " : "by ") + Math.abs(scoreDelta) + " points, from " + before.total + " to " + after.total + ".";
+  return { before, after, prices, promises, proof, gaps, scoreDelta, moves, verdict,
+    limit: "Change watch compares two texts you paste. Context.dev is not connected, so nothing is fetched or watched for you yet." };
+}
+export const WIN_LOSS_REASONS = ["price", "proof", "fit", "speed", "trust", "other"];
+export function normalizeWinLossEntry(input) {
+  const raw = input && typeof input === "object" ? input : {};
+  const rival = String(raw.rival || "").trim().slice(0, 80);
+  const outcome = raw.outcome === "lost" ? "lost" : "won";
+  const reason = WIN_LOSS_REASONS.includes(raw.reason) ? raw.reason : "other";
+  const value = Math.max(0, Math.min(10000000, Number(raw.value) || 0));
+  if (!rival) return null;
+  return { rival, outcome, reason, value, at: Number(raw.at) || Date.now() };
+}
+export function winLossSummary(entries) {
+  const clean = (Array.isArray(entries) ? entries : []).map(normalizeWinLossEntry).filter(Boolean);
+  const won = clean.filter((x) => x.outcome === "won");
+  const lost = clean.filter((x) => x.outcome === "lost");
+  const byReason = WIN_LOSS_REASONS.map((reason) => ({
+    reason,
+    won: won.filter((x) => x.reason === reason).length,
+    lost: lost.filter((x) => x.reason === reason).length
+  })).filter((x) => x.won + x.lost > 0).sort((a, b) => (b.won + b.lost) - (a.won + a.lost));
+  const rivals = [...new Set(clean.map((x) => x.rival))].map((rival) => {
+    const rows = clean.filter((x) => x.rival === rival);
+    const w = rows.filter((x) => x.outcome === "won").length;
+    return { rival, deals: rows.length, won: w, lost: rows.length - w,
+      winRate: rows.length ? Math.round((w / rows.length) * 1000) / 10 : 0 };
+  }).sort((a, b) => b.deals - a.deals);
+  const avg = (rows) => rows.length ? Math.round(rows.reduce((s, x) => s + x.value, 0) / rows.length) : 0;
+  return { total: clean.length, won: won.length, lost: lost.length,
+    winRate: clean.length ? Math.round((won.length / clean.length) * 1000) / 10 : 0,
+    avgWonValue: avg(won), avgLostValue: avg(lost), byReason, rivals,
+    topLossReason: byReason.filter((x) => x.lost > 0).sort((a, b) => b.lost - a.lost)[0] || null };
+}

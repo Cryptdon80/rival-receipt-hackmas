@@ -40,3 +40,24 @@ Rival redesign rent-a-bot style pinned cream cards.
 - LIVE SAMPLE pulse on hero and receipt, scanning beam over photo and receipt, scan status steps, count up total and row scores with bars filling to exact percent, SAMPLE CHECKED stamp, receipt ticker marquee, pinned card pin and pinned notes. Sample and simulated labels kept everywhere. Reduced motion stops pulse, scan, ticker and count animation.
 
 - Menu top chips removed. Search kept, words and small arrows only.
+
+## Evidence spans and messy input test set, 2026-12-23
+- Every price, promise, proof, urgency and call to action item from the paste parser now carries an exact evidence span {start, end, quote} into the original pasted text, and each score row carries the span of the evidence it quotes (null when nothing was found). Offsets slice back to the quote through tabs, double spaces and CRLF line breaks, and repeated identical lines keep separate occurrence spans.
+- The evidence receipt shows character ranges and a source view of the pasted text with spans highlighted by kind. Pasted markup is escaped segment by segment, so a script tag in a paste stays plain text.
+- Parser fixes found by the messy fixtures: price ranges such as $49-$99/month read as one ranged price, duplicate prices count once with all occurrences kept, no-space prices such as Starter$49/month and 49USD parse, naira, pound and euro prices parse, navigation and footer junk no longer counts as a promise, proof or call to action, a guarantee taken back by a no refunds line is flagged as a contradiction and costs trust points, and star symbols count as review proof without matching the word Starter.
+- New Messy input test set section runs 12 labelled fixtures through the same parser on page load and shows pass and fail with counts computed live, including a span integrity check per fixture. No hard coded pass count.
+- 29 tests pass. Phone proof in screenshots/rival-evidence-spans-mobile.png. No deploy, Context.dev still not connected, checkout still not live.
+
+## Export bundle and citation validation, 2026-12-23
+- A parsed evidence receipt now downloads as a JSON bundle or a printable HTML bundle: source text with its SHA-256 hash, URL label, export timestamp, scores with the mean equation, every claim and citation with span start, end and quote, gaps, counter offers and honest limits. The bundle carries the full pasted text and says to share it only where that text is safe.
+- Citation validator re-slices every span from the source text and compares it with the stored quote. Missing, mismatched, duplicate and out of range citations fail by name, the pass and fail count shows on the receipt and in the export panel, and export is blocked if any citation fails or there is not enough pasted text to score. Gaps and not found rows declare their absence with no invented quote, and the same span cited by two different claims is a cross reference, not a duplicate.
+- JSON bundles import back with a full recheck: hash recomputed, mean rechecked, every citation re-sliced, stored validation snapshot compared but never trusted. Only a passing bundle loads into the paste box, a failing one lists its errors and failing citations.
+- 36 tests pass, including SHA-256 against standard vectors and Node crypto, tampered bundle rejection, and all 12 messy fixtures exporting and re-importing clean. Phone proof in screenshots/rival-export-citations-mobile.png. No deploy, Context.dev still not connected, checkout still not live.
+
+## Super upgrade, 2026-12-23
+- Receipt CSV export with scores, prices, promises, proof, gaps, counter offers, character spans and the honest source limit in the file.
+- Battlecard builder: say first line, gap traps as questions, deal questions, counter offers and honest unknowns, copyable for deal notes.
+- Change watch: compare two pastes of a rival page and list added and removed prices, promises, proof and gaps plus the strength move. Local only, Context.dev is not connected.
+- Win and loss log saved on device: win rate, average value won and lost, top loss reason and per rival record.
+- Research checked 2026-12-23: Klue and Crayon comparisons at tomba.io/blog/crayon-vs-klue and revspire.io/compare/klue-vs-crayon. Lesson used: battlecards and win loss records are where enterprise tools earn their fee, and pricing page change detection is the monitoring job buyers pay for. Rival Receipt does the local, evidence quoted version for one rival at a time.
+- Tests 41 passing. Not deployed, not emailed.

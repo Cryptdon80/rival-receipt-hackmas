@@ -48,3 +48,8 @@ There is no creativity score. The rubric is verified profit with rules complianc
 - Profit protection: no ads until conversion is proven, cached API calls, low delivery cost.
 - Proof: separate product ID, TrustMRR, weekly exports, cost ledger in the prototype.
 - Distribution: daily public receipt posts and direct niche samples. This is the weakest link and the main risk.
+
+## Super upgrade research, 2026-12-23
+- Sources: https://tomba.io/blog/crayon-vs-klue and https://www.revspire.io/compare/klue-vs-crayon
+- Enterprise competitive intelligence splits into capture (Crayon, wide monitoring of pricing pages, reviews, jobs and ads) and enablement (Klue, curated battlecards in the deal plus win loss analysis). Both are quote only, commonly tens of thousands of dollars a year.
+- Gap Rival Receipt takes: one rival, evidence quoted with spans, battlecard and change diff from pasted text, win loss log on device. No fetch is claimed because Context.dev is not connected.

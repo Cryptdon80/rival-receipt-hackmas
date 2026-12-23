@@ -1,4 +1,4 @@
-import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND, highlightedSourceHtml, runMessyFixtures, buildExportBundle, exportBundleJson, exportBundleHtml, bundleFileName, parseExportBundle } from "./core.js";
+import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND, highlightedSourceHtml, runMessyFixtures, buildExportBundle, exportBundleJson, exportBundleHtml, bundleFileName, parseExportBundle, receiptCsv, battlecardFromReceipt, diffReceipts, normalizeWinLossEntry, winLossSummary } from "./core.js";
 const $ = (s) => document.querySelector(s);
 let current = { host: "example-rival.com", cat: "saas" };
 let choice = null;
@@ -394,3 +394,77 @@ renderMessy();
     byId.forEach((tile, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
   }
 })();
+
+// Super upgrade wiring: CSV export, battlecard, change watch, win log.
+(function () {
+  const msg = $("#superMsg");
+  $("#csvExportBtn").addEventListener("click", () => {
+    if (!currentReceipt || !currentReceipt.ok) { msg.textContent = "Parse a rival page above first, then export its CSV."; return; }
+    downloadText(bundleFileName(currentReceipt.label, "csv"), receiptCsv(currentReceipt), "text/csv");
+    msg.textContent = "Receipt CSV downloaded for " + currentReceipt.label + ". Spans included, limits stated in the file.";
+  });
+  function buildCard() {
+    if (!currentReceipt || !currentReceipt.ok) { msg.textContent = "Parse a rival page above first, then build its battlecard."; return null; }
+    const card = battlecardFromReceipt(currentReceipt);
+    $("#battlecardOut").textContent = card.text;
+    msg.textContent = "Battlecard built from the parsed evidence for " + card.rival + ".";
+    return card;
+  }
+  $("#battlecardBtn").addEventListener("click", buildCard);
+  $("#battlecardCopyBtn").addEventListener("click", async () => {
+    const card = buildCard();
+    if (!card) return;
+    try { await navigator.clipboard.writeText(card.text); msg.textContent = "Battlecard copied. Paste it into your deal notes."; }
+    catch { msg.textContent = "Copy was blocked by the browser. Select the battlecard text and copy it by hand."; }
+  });
+  buildCard();
+  $("#watchOld").value = SAMPLE_RIVAL_TEXT;
+  $("#watchNew").value = SAMPLE_RIVAL_TEXT.replace("$49/month", "$39/month")
+    + "\nNow with a 30 day money back guarantee and 412 verified reviews.";
+  function listLine(label, items) {
+    return "<p><b>" + esc(label) + ":</b> " + (items.length ? items.map(esc).join("; ") : "none") + "</p>";
+  }
+  function runWatch() {
+    const d = diffReceipts($("#watchOld").value, $("#watchNew").value, $("#pasteLabel").value);
+    $("#watchOut").innerHTML = "<p class=\"messySummary\">" + esc(d.verdict) + "</p>"
+      + listLine("Prices added", d.prices.added) + listLine("Prices removed", d.prices.removed)
+      + listLine("Promises added", d.promises.added) + listLine("Promises removed", d.promises.removed)
+      + listLine("Proof added", d.proof.added) + listLine("Proof removed", d.proof.removed)
+      + listLine("Gaps opened", d.gaps.added) + listLine("Gaps closed", d.gaps.removed)
+      + "<p class=\"fine\">" + esc(d.limit) + "</p>";
+  }
+  $("#watchBtn").addEventListener("click", runWatch);
+  runWatch();
+  const WL_KEY = "rival-receipt-winloss-v1";
+  function loadLog() { try { return JSON.parse(localStorage.getItem(WL_KEY) || "[]"); } catch { return []; } }
+  function renderLog() {
+    const entries = loadLog();
+    const s = winLossSummary(entries);
+    if (!s.total) { $("#wlOut").innerHTML = "<p class=\"fine\">No deals logged yet. Your first entry starts the win rate.</p>"; return; }
+    $("#wlOut").innerHTML = "<p class=\"messySummary\">" + s.won + " won, " + s.lost + " lost, win rate "
+      + s.winRate + "% across " + s.total + " deals. Average won $" + s.avgWonValue
+      + ", average lost $" + s.avgLostValue + ".</p>"
+      + (s.topLossReason ? "<p>You lose most on <b>" + esc(s.topLossReason.reason) + "</b> (" + s.topLossReason.lost + " losses). That is the gap your next counter offer should close.</p>" : "<p>No losses logged yet.</p>")
+      + "<ul class=\"importErrors\">" + s.rivals.map((r) => "<li>" + esc(r.rival) + ": " + r.won + " won, " + r.lost + " lost, " + r.winRate + "% win rate</li>").join("") + "</ul>"
+      + "<ul class=\"importErrors\">" + entries.slice(0, 8).map((e) => "<li>" + esc(e.outcome) + " against " + esc(e.rival) + " on " + esc(e.reason) + (e.value ? ", $" + e.value : "") + "</li>").join("") + "</ul>";
+  }
+  $("#winLossForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const entry = normalizeWinLossEntry({ rival: $("#wlRival").value, outcome: $("#wlOutcome").value,
+      reason: $("#wlReason").value, value: $("#wlValue").value });
+    if (!entry) { $("#wlMsg").textContent = "Name the rival first, then log the deal."; return; }
+    const entries = [entry, ...loadLog()].slice(0, 200);
+    localStorage.setItem(WL_KEY, JSON.stringify(entries));
+    $("#wlMsg").textContent = "Logged: " + entry.outcome + " against " + entry.rival + " on " + entry.reason + ". Saved on this device only.";
+    renderLog();
+  });
+  $("#wlClear").addEventListener("click", () => {
+    localStorage.removeItem(WL_KEY);
+    $("#wlMsg").textContent = "Win and loss log cleared from this device.";
+    renderLog();
+  });
+  renderLog();
+})();
+// Deep link: land on the super section when the link asks for it.
+if (location.hash === "#super") setTimeout(() => { const el = document.getElementById("super"); if (el) { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70); } }, 1200);
+

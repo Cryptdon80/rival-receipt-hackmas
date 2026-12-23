@@ -86,3 +86,11 @@ Hero chips run as a seamless marquee (two identical groups, -50% loop, pause on 
 7. Export proof records weekly, not at the deadline.
 
 No spending, KYC, payment setup or submission was done in this prototype step.
+
+## Super upgrade, 2026-12-23
+- Receipt CSV export with scores, prices, promises, proof, gaps, counter offers, character spans and the honest source limit in the file.
+- Battlecard builder: say first line, gap traps as questions, deal questions, counter offers and honest unknowns, copyable for deal notes.
+- Change watch: compare two pastes of a rival page and list added and removed prices, promises, proof and gaps plus the strength move. Local only, Context.dev is not connected.
+- Win and loss log saved on device: win rate, average value won and lost, top loss reason and per rival record.
+- Research checked 2026-12-23: Klue and Crayon comparisons at tomba.io/blog/crayon-vs-klue and revspire.io/compare/klue-vs-crayon. Lesson used: battlecards and win loss records are where enterprise tools earn their fee, and pricing page change detection is the monitoring job buyers pay for. Rival Receipt does the local, evidence quoted version for one rival at a time.
+- Tests 41 passing. Not deployed, not emailed.
