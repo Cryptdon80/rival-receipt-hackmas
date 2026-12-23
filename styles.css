@@ -333,4 +333,52 @@ section[id],main[id]{scroll-margin-top:86px}
   .evScore{grid-template-columns:auto auto}
   .evScore p{grid-column:1/-1}
 }
-@media (prefers-reduced-motion: reduce){.paste,.real,.faq,.roadmap{transform:none}.tickerTrack{animation:none;flex-wrap:wrap;width:auto}.scanBeam{display:none}}
+@media (prefers-reduced-motion: reduce){.paste,.real,.faq,.roadmap{transform:none}.tickerTrack{animation:none;flex-wrap:wrap;width:auto}.scanBeam{display:none}.quickActions .qa{animation:none;transition:none}.quickActions .qa::after{display:none}}
+
+/* quick-actions-beautify: fintech gradient glass tiles, motion, active state */
+.quickActions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px 0 2px}
+.quickActions .qa{position:relative;overflow:hidden;display:grid;justify-items:center;gap:3px;
+  padding:16px 4px 13px;border-radius:22px;text-decoration:none;color:#17130c;
+  border:1px solid rgba(255,248,230,.5);
+  background:linear-gradient(165deg,rgba(255,253,246,.96),rgba(255,246,224,.82) 55%);
+  backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:inset 0 1px 0 #fff,0 14px 30px rgba(0,0,0,.35);
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease,border-color .22s ease;
+  animation:qaRise .55s cubic-bezier(.22,1,.36,1) both}
+.quickActions .qa:nth-child(2){animation-delay:.07s}
+.quickActions .qa:nth-child(3){animation-delay:.14s}
+.quickActions .qa:nth-child(4){animation-delay:.21s}
+@keyframes qaRise{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.quickActions .qa::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(90px 60px at 50% -10%,var(--qaGlow),transparent 70%)}
+.quickActions .qa::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;pointer-events:none;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:skewX(-18deg);transition:left .55s ease}
+.quickActions .qa:hover::after,.quickActions .qa:focus-visible::after{left:130%}
+.quickActions .qa:hover,.quickActions .qa:focus-visible{transform:translateY(-4px);
+  border-color:var(--qa2);box-shadow:inset 0 1px 0 #fff,0 18px 36px var(--qaGlow)}
+.quickActions .qa:active{transform:translateY(-1px) scale(.96)}
+.qaRed{--qa1:#ff8a5c;--qa2:#e4572e;--qaGlow:rgba(228,87,46,.42)}
+.qaTeal{--qa1:#2de6c8;--qa2:#0aa88f;--qaGlow:rgba(10,200,170,.36)}
+.qaAmber{--qa1:#ffd23c;--qa2:#f5a623;--qaGlow:rgba(245,190,35,.42)}
+.qaViolet{--qa1:#a78bfa;--qa2:#6d5df0;--qaGlow:rgba(130,105,250,.38)}
+.quickActions .qaIcon{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(150deg,var(--qa1),var(--qa2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.14),0 10px 22px var(--qaGlow);
+  transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
+.quickActions .qaIcon svg{width:25px;height:25px;stroke-width:2}
+.quickActions .qa:hover .qaIcon,.quickActions .qa:focus-visible .qaIcon{transform:translateY(-2px) rotate(-5deg) scale(1.07)}
+.qaLabel{font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin-top:7px;text-align:center}
+.qaSub{font-size:10.5px;font-weight:700;color:#6b5f45;letter-spacing:.02em;line-height:1.1}
+.quickActions .qa.isActive{border-color:var(--qa2);background:linear-gradient(165deg,var(--qa1),var(--qa2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 34px var(--qaGlow)}
+.quickActions .qa.isActive .qaLabel{color:#fff}
+.quickActions .qa.isActive .qaSub{color:rgba(255,255,255,.88)}
+.quickActions .qa.isActive .qaIcon{background:rgba(255,255,255,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 18px rgba(0,0,0,.18)}
+.quickActions .qa.isActive::before{background:radial-gradient(90px 60px at 50% -10%,rgba(255,255,255,.5),transparent 70%)}
+@media(max-width:430px){.qaLabel{font-size:12px}.qaSub{display:none}.quickActions .qa{padding:13px 2px 11px}}
+
+.quickActions .qaLabel,.quickActions .qaSub{text-align:center;white-space:nowrap}
+@media(max-width:430px){.quickActions .qaSub{display:block;font-size:9.5px}}
+@media(max-width:430px){.quickActions .qaLabel{font-size:12px;white-space:normal}.quickActions .qaSub{font-size:9px}}
