@@ -2,7 +2,7 @@
 
 A Hackmas product concept for DoN. Paste a rival URL, get a receipt style teardown of what they charge, what they promise, where proof is missing, and three counter offers to test this week.
 
-Prototype status: local only. Demo scores are simulated and labelled. Context.dev is not connected, no credits were claimed, no key was entered, no checkout exists, nothing was deployed or submitted.
+Prototype status: local only. Demo scores are simulated and labelled. Context.dev is not connected, credits have not been claimed, no key was entered, checkout is not live, no payment is taken, nothing was deployed or submitted. Choosing a paid plan only previews full receipt delivery. Connecting checkout and Context.dev are owner steps.
 
 ## Contest facts checked 2026-12-23
 
@@ -58,11 +58,11 @@ Then visit http://localhost:8000
 
     node --test tests/core.test.mjs
 
-Tests cover URL handling, deterministic demo receipts, the Hackmas profit formula, the founding price ramp, proof CSV fields, the credit plan, and a scan for em dashes and key like strings.
+Tests cover URL handling, deterministic demo receipts, score clamping and bar widths, the pricing gate, full receipt sections and printable export, honest Context.dev wording, the Hackmas profit formula, the founding price ramp, proof CSV fields, the credit plan, and a scan for em dashes and key like strings.
 
 ## Files
 
-- index.html, styles.css, app.js: mobile first product page with sample receipt, pricing and profit ledger.
+- index.html, styles.css, app.js: mobile first product page. Free sample shows five scores and the verdict only. Full receipt content is gated behind choosing Full Receipt or Founding Watch in pricing, which opens a labelled demo delivery preview with download and print. Checkout is not live and no payment is taken.
 - core.js: pure logic shared by page and tests.
 - api/context-receipt.js: server stub. No live call, no key.
 - tests/core.test.mjs: test suite.

@@ -12,9 +12,9 @@
 
 <main id="top">
 <section class="hero">
-<p class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Built for Hackmas. Powered by Context.dev in production.</p>
+<p class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Built for Hackmas. Context.dev is not connected yet.</p>
 <h1>Your rival left a receipt.<br><em>Read it before you price.</em></h1>
-<p class="lead">Paste one rival URL. Rival Receipt reads their public pages and prints what they charge, what they promise, where proof is missing, and three counter offers you can ship this week.</p>
+<p class="lead">Paste one rival URL. The planned live version reads their public pages through Context.dev and prints what they charge, what they promise, where proof is missing, and three counter offers you can ship this week. This page is a demo with simulated scores.</p>
 
 <form id="gen" class="gen">
 <label for="url">Rival website</label>
@@ -22,7 +22,7 @@
 <select id="cat" aria-label="Category"><option value="saas">Software</option><option value="store">Online store</option><option value="agency">Agency</option><option value="creator">Creator offer</option></select></div>
 <button type="submit">Print my free sample receipt
 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-<p class="fine" id="genMsg">Demo mode. Sample scores are simulated until the Context.dev key is connected on the server. No key is entered here.</p>
+<p class="fine" id="genMsg">Demo mode. Context.dev is not connected and the Hackmas credits have not been claimed. Sample scores are simulated, not live Context.dev data. No key is entered here.</p>
 </form>
 <ul class="ticks">
 <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Public pages only</li>
@@ -33,31 +33,49 @@
 
 <section id="receipt" class="receiptWrap" aria-live="polite">
 <div class="receipt" id="receiptCard">
-<div class="rHead"><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Sample teardown. Demo data.</small></div>
+<div class="rHead"><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Free sample. Simulated demo scores. Not live Context.dev data.</small></div>
 <div class="score"><div><span>Rival strength</span><strong id="rTotal">0</strong><small>/ 100</small></div>
 <p id="rVerdict"></p></div>
 <div id="rRows"></div>
-<div class="rFoot"><h3>Three counter offers to test</h3><ol id="rAngles"></ol>
-<p>Full receipt adds exact prices found, page screenshots, brand colours, five post hooks and one outreach script.</p>
+<div class="rFoot"><h3>Full receipt is gated</h3>
+<p>The free sample ends here: five scores and the verdict. The full receipt adds exact prices found, proof gaps, page screenshots, a brand sheet, three counter offers, five post hooks and one outreach script.</p>
+<p class="fine" id="gateMsg">Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Checkout is not live yet, so no payment is taken here. Connecting checkout is an owner step.</p>
+<a class="gateBtn" href="#pricing">Choose pricing to unlock the preview</a>
 <div class="barcode" aria-hidden="true"></div><small>Thank you. Price with proof.</small></div>
 </div>
 </section>
 
-<section class="how"><h2>How the live version works</h2>
+<section id="fullWrap" class="receiptWrap" hidden aria-live="polite">
+<div class="receipt fullReceipt" id="fullCard">
+<div class="rHead"><span>FULL RIVAL RECEIPT</span><strong id="fHost">example-rival.com</strong><small>Demo delivery preview. Simulated scores. Context.dev is not connected and credits have not been claimed.</small></div>
+<div class="score"><div><span>Rival strength</span><strong id="fTotal">0</strong><small>/ 100</small></div>
+<p id="fVerdict"></p></div>
+<div id="fRows"></div>
+<div id="fSections"></div>
+<div class="rFoot">
+<p class="fine" id="fullGateMsg"></p>
+<button id="downloadBtn" type="button">Download printable receipt</button>
+<button id="printBtn" type="button" class="ghostBtn">Print this receipt</button>
+<div class="barcode" aria-hidden="true"></div><small>Thank you. Price with proof.</small></div>
+</div>
+</section>
+
+<section class="how"><h2>How the live version is planned to work</h2>
+<p class="sub">Planned only. Context.dev is not connected, the Hackmas credits have not been claimed, and nothing on this page uses live Context.dev data.</p>
 <div class="cards">
-<article><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><h3>1. Map the site</h3><p>Context.dev maps public URLs so pricing, offer and proof pages are not missed.</p></article>
-<article><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><h3>2. Scrape the pages</h3><p>Home and pricing pages become clean Markdown and structured fields on the server.</p></article>
-<article><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><h3>3. Read the brand</h3><p>Brand lookup adds logo, colours and style cues, so the receipt looks like the rival.</p></article>
-<article><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0"/></svg><h3>4. Watch for moves</h3><p>A weekly monitor flags price or offer changes. Quiet weeks stay quiet.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><h3>1. Map the site</h3><p>Planned: Context.dev would map public URLs so pricing, offer and proof pages are not missed.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><h3>2. Scrape the pages</h3><p>Planned: home and pricing pages would become clean Markdown and structured fields on the server.</p></article>
+<article><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><h3>3. Read the brand</h3><p>Planned: brand lookup would add logo, colours and style cues, so the receipt looks like the rival.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0"/></svg><h3>4. Watch for moves</h3><p>Planned: a weekly monitor would flag price or offer changes. Quiet weeks stay quiet.</p></article>
 </div></section>
 
 <section id="pricing" class="pricing"><h2>Pay once. Use it this week.</h2>
 <p class="sub">Upfront pricing fits a 30 day contest and a real buyer. No fake countdown. Founding price rises only after real sales.</p>
 <div class="plans">
-<article><h3>Sample Receipt</h3><p class="price">$0</p><ul><li>One rival, five scores</li><li>Verdict and counter angles</li><li>No card</li></ul><a href="#receipt">See sample</a></article>
-<article class="hot"><span class="tag">Start here</span><h3>Full Receipt</h3><p class="price">$29 <small>once</small></p><ul><li>Exact prices and proof gaps</li><li>Screenshots and brand sheet</li><li>Five post hooks, one outreach script</li><li>Delivered as a shareable page and PDF</li></ul><button data-buy="Full Receipt $29">Join launch list</button></article>
-<article><h3>Founding Watch</h3><p class="price" id="foundPrice">$99 <small>/ year upfront</small></p><ul><li>Ten full receipts</li><li>Weekly rival price watch</li><li>Change alerts with source links</li><li>Price rises $10 after every 5 sales, cap $149</li></ul><button data-buy="Founding Watch">Join launch list</button></article>
-</div><p class="fine" id="buyMsg">Prototype only. No checkout is connected and no payment is taken on this page.</p></section>
+<article><h3>Sample Receipt</h3><p class="price">$0</p><ul><li>One rival, five scores</li><li>Verdict only</li><li>No card</li></ul><button data-plan="sample" type="button">See free sample</button></article>
+<article class="hot"><span class="tag">Start here</span><h3>Full Receipt</h3><p class="price">$29 <small>once</small></p><ul><li>Exact prices and proof gaps</li><li>Screenshots and brand sheet</li><li>Five post hooks, one outreach script</li><li>Delivered as a shareable page and PDF</li></ul><button data-plan="full" type="button">Choose Full Receipt. Preview delivery</button></article>
+<article><h3>Founding Watch</h3><p class="price" id="foundPrice">$99 <small>/ year upfront</small></p><ul><li>Ten full receipts</li><li>Weekly rival price watch</li><li>Change alerts with source links</li><li>Price rises $10 after every 5 sales, cap $149</li></ul><button data-plan="founding" type="button">Choose Founding Watch. Preview delivery</button></article>
+</div><p class="fine" id="buyMsg">Checkout is not live yet and no payment is taken on this page. Choosing a paid plan opens a labelled demo preview of full receipt delivery. Connecting checkout is an owner step.</p></section>
 
 <section id="proof" class="proof"><h2>Profit proof, built in from sale one</h2>
 <p class="sub">Hackmas ranks verified profit, not revenue. This ledger mirrors the official formula so launch day records are clean.</p>
@@ -82,7 +100,7 @@
 </section>
 
 <section class="launch"><h2>Launch plan for DoN</h2>
-<ol><li>Claim the $40 Context.dev credits and connect the key on the server only.</li>
+<ol><li>Owner step, not done yet: claim the $40 Context.dev credits and connect the key on the server only.</li>
 <li>Deploy, connect one checkout product, connect TrustMRR.</li>
 <li>Post one real rival receipt a day on X as @ArchonDigital2, with permission or public sample brands.</li>
 <li>DM 20 indie founders and store owners a free sample made for their niche. No spam blast.</li>
@@ -90,6 +108,6 @@
 <p class="fine">Deadline: Wednesday 20 January 2027, 19:00 WAT. Only completed payments in the contest window count.</p></section>
 </main>
 <footer>Rival Receipt. A new Hackmas product concept. Demo data is labelled. Public page data only.</footer>
-<a class="sticky" href="#pricing">Get the full receipt. $29 once.</a>
+<a class="sticky" href="#pricing">Full receipt preview. $29 once at launch.</a>
 <script type="module" src="app.js"></script>
 </body></html>

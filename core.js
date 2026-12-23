@@ -23,7 +23,9 @@ const ANGLES = {
 // Demo scoring only. Live scores must come from Context.dev scrape, brand and map data.
 export function demoReceipt(host, category = "saas") {
   const h = hashCode(host + category);
-  const pick = (n, min, span) => min + ((h >> n) % span);
+  // Unsigned shift: a signed shift on a large hash goes negative and
+  // shrinks scores toward zero, which broke bar scaling.
+  const pick = (n, min, span) => min + ((h >>> n) % span);
   const rows = [
     { label: "Promise clarity", score: pick(0, 42, 52), note: "Headline states an outcome, proof sits lower on the page." },
     { label: "Price visibility", score: pick(3, 35, 60), note: "Entry price found. Total cost needs one more click." },
@@ -31,7 +33,8 @@ export function demoReceipt(host, category = "saas") {
     { label: "Offer urgency", score: pick(9, 30, 55), note: "No dated reason to buy this week." },
     { label: "Mobile checkout path", score: pick(12, 45, 50), note: "Main action visible. Form length is the risk." },
   ];
-  const total = Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length);
+  for (const r of rows) r.score = clampScore(r.score);
+  const total = clampScore(Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length));
   return { host, category, rows, total, angles: ANGLES[category] || ANGLES.saas,
     verdict: total >= 70 ? "Strong rival. Win on a narrower buyer and faster proof."
       : total >= 55 ? "Beat them on clarity. Put price, proof and date above the fold."
@@ -61,4 +64,102 @@ export function creditPlan() {
     { step: "Brand and styleguide lookup", endpoint: "POST /v1/brand", credits: 10 },
     { step: "Weekly price monitor run", endpoint: "POST /v1/monitors", credits: 1 },
   ];
+}
+
+// Score safety: every displayed score and bar width is clamped to 0 to 100.
+export function clampScore(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(100, Math.max(0, Math.round(n)));
+}
+export function barWidthPercent(score) {
+  return clampScore(score);
+}
+
+// Pricing gate. The free sample is five scores plus the verdict only.
+// Full receipt content stays hidden until a paid plan is chosen in the
+// pricing UI. Choosing a plan in this prototype only opens a labelled
+// demo preview: checkout is not live, no payment is taken, and live
+// delivery is an owner step after a real checkout exists.
+export const CHECKOUT_LIVE = false;
+export const CONTEXT_CONNECTED = false;
+export function receiptGate(choice) {
+  const plan = ["sample", "full", "founding"].includes(choice) ? choice : null;
+  if (plan === "full" || plan === "founding") {
+    return {
+      plan, sample: true, fullPreview: true, checkoutLive: CHECKOUT_LIVE,
+      paymentTaken: false,
+      message: "Checkout is not live yet and no payment was taken. Connecting checkout is an owner step. This is a demo preview of full receipt delivery. In the live version the full receipt is delivered after a completed checkout.",
+    };
+  }
+  return {
+    plan, sample: true, fullPreview: false, checkoutLive: CHECKOUT_LIVE,
+    paymentTaken: false,
+    message: "Free sample: five scores and the verdict only. Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Checkout is not live yet, so no payment is taken here.",
+  };
+}
+
+// Full receipt sections for the gated delivery preview. Prices, screenshots
+// and brand data are NOT collected in this prototype, so those sections say
+// so plainly instead of inventing rival data. Hooks and the outreach script
+// are demo copy built from the simulated sample scores.
+export function fullReceipt(host, category = "saas") {
+  const base = demoReceipt(host, category);
+  const rows = base.rows.map(r => ({ ...r, score: clampScore(r.score) }));
+  const weakest = [...rows].sort((a, b) => a.score - b.score)[0];
+  return {
+    ...base, rows, total: clampScore(base.total),
+    simulated: true, contextConnected: CONTEXT_CONNECTED,
+    sections: [
+      { id: "scores", title: "Scores and verdict" },
+      { id: "prices", title: "Exact prices found", body: "Not collected in this demo. Context.dev is not connected and the Hackmas credits have not been claimed, so no rival prices were read. The live version lists each price with its source page link here." },
+      { id: "proof", title: "Proof gaps", body: "Simulated demo read: " + weakest.label.toLowerCase() + " is the weakest simulated score at " + weakest.score + " out of 100. " + weakest.note + " Live proof gaps come from scraped public pages, not from this demo." },
+      { id: "screenshots", title: "Page screenshots", body: "Not captured in this demo. The live version attaches home and pricing page screenshots here." },
+      { id: "brand", title: "Brand sheet", body: "Not collected in this demo. Logo, colours and style cues need the planned Context.dev brand lookup, which is not connected yet." },
+      { id: "angles", title: "Three counter offers to test", items: base.angles },
+      { id: "hooks", title: "Five post hooks", items: [
+        "I read " + host + " like a receipt. The weakest line was " + weakest.label.toLowerCase() + ".",
+        "Before you copy a rival price, check what their page fails to prove.",
+        "Five scores, one verdict, three counter offers. That is the whole teardown.",
+        "Your rival promises an outcome. Where is the dated proof?",
+        "Price with proof. Put the number, the evidence and the date above the fold.",
+      ] },
+      { id: "outreach", title: "One outreach script", body: "Hi, I made a sample receipt for a rival in your niche. It scores promise, price visibility and proof, then lists three counter offers. Want me to send the sample for your closest rival? No pitch attached. If it is useful, the full receipt is $29 once when checkout opens." },
+    ],
+  };
+}
+
+const escHtml = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+// Standalone printable receipt file the buyer can download and keep.
+// Self contained HTML with inline styles, no scripts, no external assets.
+export function fullReceiptHtml(receipt) {
+  const rows = receipt.rows.map(r =>
+    `<div class="row"><div class="top"><span>${escHtml(r.label)}</span><span>${clampScore(r.score)}</span></div>` +
+    `<div class="bar"><i style="width:${barWidthPercent(r.score)}%"></i></div><p>${escHtml(r.note)}</p></div>`).join("");
+  const sections = receipt.sections.filter(s => s.id !== "scores").map(s =>
+    `<section><h2>${escHtml(s.title)}</h2>` +
+    (s.items ? "<ol>" + s.items.map(i => `<li>${escHtml(i)}</li>`).join("") + "</ol>" : `<p>${escHtml(s.body)}</p>`) +
+    "</section>").join("");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+    `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<title>Rival Receipt for ${escHtml(receipt.host)}</title><style>` +
+    `body{font-family:ui-monospace,Menlo,monospace;background:#f6f1e7;color:#14213d;margin:0;padding:18px}` +
+    `.receipt{max-width:560px;margin:auto;background:#fffdf6;padding:28px 24px}` +
+    `h1{font-size:1.3rem;text-align:center;letter-spacing:.2em}h2{font-size:1rem;margin:22px 0 8px}` +
+    `.host{text-align:center;font-weight:900;font-size:1.2rem}.note{color:#6b7280;font-size:.85rem;text-align:center}` +
+    `.total{font-size:3rem;font-weight:900}.bar{height:8px;background:#eee3cb;border-radius:99px;overflow:hidden;margin:8px 0}` +
+    `.bar i{display:block;height:100%;max-width:100%;background:#e4572e}` +
+    `.row{padding:12px 0;border-bottom:1px dotted #cbbfa3}.top{display:flex;justify-content:space-between;font-weight:800}` +
+    `p{line-height:1.55}@media print{body{background:#fff;padding:0}.receipt{max-width:none}}` +
+    `</style></head><body><div class="receipt"><h1>RIVAL RECEIPT</h1>` +
+    `<div class="host">${escHtml(receipt.host)}</div>` +
+    `<p class="note">Demo preview. Scores are simulated. Context.dev is not connected, credits have not been claimed, and checkout is not live. No payment was taken for this preview.</p>` +
+    `<p>Rival strength<br><span class="total">${clampScore(receipt.total)}</span> / 100</p>` +
+    `<p>${escHtml(receipt.verdict)}</p>${rows}${sections}` +
+    `<p class="note">Thank you. Price with proof.</p></div></body></html>`;
+}
+export function receiptFileName(host) {
+  const safe = String(host || "rival").toLowerCase().replace(/[^a-z0-9.-]+/g, "-").replace(/^-+|-+$/g, "") || "rival";
+  return "rival-receipt-" + safe + ".html";
 }
