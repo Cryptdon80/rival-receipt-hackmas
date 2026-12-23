@@ -8,10 +8,26 @@
 <header class="top"><a class="brand" href="#top" aria-label="Rival Receipt home">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
 <span>Rival Receipt</span></a>
-<nav><a href="#receipt">Sample</a><a href="#pricing">Pricing</a><a href="#proof">Profit proof</a></nav></header>
+<button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
+<div class="menu" id="menu" hidden>
+<a href="#receipt">Sample receipt <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#pricing">Pricing <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#proof">Profit proof <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
+<a href="#top">Print a receipt <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
+</div>
 
 <main id="top">
-<section class="hero">
+<section class="hero pinned">
+<div class="mascot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="9.5" cy="10" r="1.1" fill="currentColor"/><circle cx="14.5" cy="10" r="1.1" fill="currentColor"/><path d="M9 15c1 1.2 5 1.2 6 0M12 3V1.8"/></svg></div>
+<div class="livePanel"><span class="liveTag"><i></i>LIVE SAMPLE</span>
+<div class="liveRows">
+<div><span>example-rival.com</span><b class="ok">price</b><b class="ok">proof</b><b class="tick">✓</b></div>
+<div><span>pricing page</span><b class="ok">$29</b><b class="ok">gap</b><b class="tick">✓</b></div>
+<div><span>offer promise</span><b>claim</b><b>proof?</b><b class="tick dim">✓</b></div>
+<div><span>counter offer</span><b class="ok">3 ready</b><b>ship</b><b class="tick dim">✓</b></div>
+</div>
+<div class="liveFoot"><span class="verified">5 scores checked</span><span class="queue">queue · 1 rival</span></div>
+<span class="priceTag">$29 / full receipt</span></div>
 <p class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Built for Hackmas. Context.dev is not connected yet.</p>
 <h1>Your rival left a receipt.<br><em>Read it before you price.</em></h1>
 <p class="lead">Paste one rival URL. The planned live version reads their public pages through Context.dev and prints what they charge, what they promise, where proof is missing, and three counter offers you can ship this week. This page is a demo with simulated scores.</p>
@@ -29,6 +45,14 @@
 <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Price and proof gaps</li>
 <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Counter offer pack</li>
 </ul>
+<div class="chips">
+<span><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg> Needs 1 URL</span>
+<span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Does teardown</span>
+<span><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg> You get 3 counters</span>
+</div>
+<div class="chips modelChips"><span class="modelChip"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg> rule based scores</span>
+<span>Context.dev planned <b>not connected</b></span><span>Public pages <b>only</b></span></div>
+<p class="jobsLine">1 sample &nbsp; on time 100% &nbsp; 2 minutes</p>
 </section>
 
 <section id="receipt" class="receiptWrap" aria-live="polite">
@@ -109,5 +133,6 @@
 </main>
 <footer>Rival Receipt. A new Hackmas product concept. Demo data is labelled. Public page data only.</footer>
 <a class="sticky" href="#pricing">Full receipt preview. $29 once at launch.</a>
+<script>const b=document.getElementById('burger'),m=document.getElementById('menu');b.onclick=()=>{const o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)};m.querySelectorAll('a').forEach(a=>a.onclick=()=>m.hidden=true)</script>
 <script type="module" src="app.js"></script>
 </body></html>

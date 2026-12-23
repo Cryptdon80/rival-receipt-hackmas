@@ -13,3 +13,5 @@
 - Pricing gate: full receipt content stays hidden until Full Receipt or Founding Watch is chosen. Checkout is not live, no payment is taken, connecting checkout is an owner step.
 - Full receipt delivery preview with all sections, a downloadable standalone printable HTML receipt, and a print view.
 - Honest Context.dev wording throughout: not connected, credits have not been claimed, simulated demo scores labelled, planned live flow labelled as planned.
+
+Rival redesign rent-a-bot style pinned cream cards.
