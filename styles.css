@@ -279,3 +279,58 @@ section[id],main[id]{scroll-margin-top:86px}
   .bar i{transition:none}
   .pinnedNotes .note{transform:none}
 }
+
+/* Paste parser, what is real, FAQ and roadmap. Same pinned cream cards. */
+.paste,.real,.faq,.roadmap{position:relative;background:#f3ead9;border-radius:30px;padding:22px 20px 26px;margin:34px 0;box-shadow:0 24px 50px rgba(0,0,0,.4)}
+.paste{transform:rotate(.3deg)}
+.real{transform:rotate(-.3deg)}
+.faq{transform:rotate(.25deg)}
+.roadmap{transform:rotate(-.25deg)}
+.paste:before,.real:before,.faq:before,.roadmap:before{content:"";position:absolute;top:-11px;left:50%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#e23b2e 65%);box-shadow:0 4px 8px rgba(0,0,0,.4);z-index:3}
+.pasteForm{background:#fdfaf2;border:1px solid #ddd0b8;border-radius:20px;padding:18px;margin-top:16px;display:grid;gap:9px}
+.pasteForm label{font-weight:850}
+.pasteForm textarea{width:100%;padding:14px;border:1.5px solid #cfc4ab;border-radius:13px;font:inherit;font-size:.95rem;background:#fffdf8;color:#14213d;resize:vertical;line-height:1.5}
+.pasteBtns{display:grid;gap:9px}
+.pasteBtns .ghostBtn{margin-top:0}
+.evidenceReceipt{width:100%;margin-top:20px;transform:none}.evidenceReceipt .rHead strong{font-size:1.12rem;overflow-wrap:anywhere}
+.evScore{display:grid;grid-template-columns:auto auto 1fr;gap:6px 10px;align-items:baseline;padding:16px 0;border-bottom:2px dashed #cbbfa3}
+.evScore span{grid-column:1/-1;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem}
+.evScore strong{font-size:3rem;line-height:1}
+.evScore p{margin:0}
+.evidence{font-weight:750;color:#7a2d12;overflow-wrap:anywhere}
+.evGrid{display:grid;gap:12px;margin-top:16px}
+.evBox{background:#f3ead9;border:1px solid #ddd0b8;border-radius:14px;padding:13px 15px;overflow-wrap:anywhere}
+.evBox h4{margin:0 0 8px;font-size:.92rem}
+.evBox h4 span{background:#17130c;color:#ffd23f;border-radius:99px;padding:1px 8px;font-size:.78rem}
+.evBox ul{margin:0;padding-left:18px}
+.evBox li{margin:6px 0;font-size:.9rem}
+.notFound{margin:0;color:#6b7280;font-style:italic}
+.basedOn{color:#6b7280;font-size:.88rem}
+.tableWrap{overflow-x:auto;margin-top:16px;border:1px solid #ddd0b8;border-radius:18px;background:#fdfaf2}
+.realTable{width:100%;border-collapse:collapse;font-size:.93rem}
+.realTable th{text-align:left;background:#17130c;color:#ffd23f;padding:12px 14px}
+.realTable td{padding:12px 14px;border-top:1px solid #e9dfc9;vertical-align:top}
+.realTable td:first-child{font-weight:850;min-width:130px}
+.state{display:inline-block;border-radius:99px;padding:3px 10px;font-weight:900;font-size:.78rem;white-space:nowrap}
+.state.realNow{background:#177245;color:#fff}
+.state.simulated{background:#ffd23f;color:#17130c}
+.state.owner{background:#e23b2e;color:#fff}
+.faq details{background:#fdfaf2;border:1px solid #ddd0b8;border-radius:16px;padding:15px 17px;margin-top:11px}
+.faq summary{font-weight:900;cursor:pointer}
+.faq details p{margin:10px 0 2px;color:#4c4436}
+.roadList{padding-left:22px;display:grid;gap:12px;margin:16px 0 0}
+.roadList li{background:#fdfaf2;border:1px solid #ddd0b8;border-radius:14px;padding:13px 15px}
+@media(min-width:760px){
+  .paste,.real,.faq,.roadmap{padding:34px}
+  .pasteBtns{grid-template-columns:1fr auto auto}
+  .pasteBtns .ghostBtn{width:auto}
+  .evGrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .realTable thead{display:none}
+  .realTable tr{display:block;padding:10px 0;border-top:1px solid #e9dfc9}
+  .realTable td{display:block;border-top:0;padding:4px 14px}
+  .evScore{grid-template-columns:auto auto}
+  .evScore p{grid-column:1/-1}
+}
+@media (prefers-reduced-motion: reduce){.paste,.real,.faq,.roadmap{transform:none}.tickerTrack{animation:none;flex-wrap:wrap;width:auto}.scanBeam{display:none}}

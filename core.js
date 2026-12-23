@@ -213,3 +213,181 @@ export function receiptFileName(host) {
   const safe = String(host || "rival").toLowerCase().replace(/[^a-z0-9.-]+/g, "-").replace(/^-+|-+$/g, "") || "rival";
   return "rival-receipt-" + safe + ".html";
 }
+
+// Rival page text parser. Real now, runs in the browser on text the
+// visitor pastes. Nothing is fetched and nothing is sent anywhere.
+// Every score is computed from evidence actually found in that text,
+// so different pasted pages produce different receipts. Same text in,
+// same receipt out. A score line with no evidence says so plainly.
+export const NOT_FOUND = "not found in pasted text";
+export const SAMPLE_RIVAL_TEXT = [
+  "Grow your store without hiring a marketer",
+  "Turn one product page into a week of posts in minutes.",
+  "Starter $49/month. Growth $99/month. Scale $199/month.",
+  "Rated 4.8 from 612 reviews by 2,300 stores.",
+  "Store owners saw 38% more orders in 30 days.",
+  "Limited launch pricing ends Friday. Only 12 spots left this month.",
+  "Start free trial. No card required.",
+  "Add to cart or book a demo to see it on your store.",
+].join("\n");
+
+const clip = (s, n = 140) => {
+  const t = String(s || "").replace(/\s+/g, " ").trim();
+  return t.length > n ? t.slice(0, n - 1).trimEnd() + "..." : t;
+};
+const uniqBy = (items, key) => {
+  const seen = new Set(), out = [];
+  for (const it of items) { const k = key(it); if (!seen.has(k)) { seen.add(k); out.push(it); } }
+  return out;
+};
+
+export function parseRivalText(input, { urlLabel = "" } = {}) {
+  const rawFull = String(input || "");
+  const truncated = rawFull.length > 20000;
+  const raw = rawFull.slice(0, 20000);
+  const lines = raw.split(/\r?\n/).map(l => l.replace(/^[\s\-*•>#]+/, "").trim()).filter(Boolean);
+  // Long pasted paragraphs still count: split them into sentences too.
+  const units = [];
+  for (const line of lines) {
+    if (line.length <= 180) units.push(line);
+    else for (const s of line.split(/(?<=[.!?])\s+/)) if (s.trim()) units.push(s.trim());
+  }
+  const text = units.join("\n");
+  const labelNorm = normalizeUrl(urlLabel);
+  const label = labelNorm ? labelNorm.host : clip(urlLabel, 60) || "pasted rival page";
+  const wordCount = (raw.match(/\S+/g) || []).length;
+
+  // Prices, with the line each price was found on.
+  const prices = [];
+  const priceRe = /([$£€₦])\s?(\d[\d,]*(?:\.\d{1,2})?)(\s*(?:\/\s*(?:month|mo|year|yr)|per\s+(?:month|year)|once|one[- ]time))?/gi;
+  for (const line of units) {
+    for (const m of line.matchAll(priceRe)) {
+      const amount = Number(m[2].replaceAll(",", ""));
+      if (!Number.isFinite(amount)) continue;
+      const period = (m[3] || "").trim().toLowerCase().replace(/\s+/g, " ");
+      prices.push({ display: m[1] + m[2] + (period ? " " + period : ""), amount, currency: m[1], period: period || null, evidence: clip(line) });
+    }
+    for (const m of line.matchAll(/\b(\d+(?:\.\d{1,2})?)\s*(USD|dollars)\b/gi)) {
+      prices.push({ display: m[1] + " " + m[2].toUpperCase(), amount: Number(m[1]), currency: "USD", period: null, evidence: clip(line) });
+    }
+  }
+  const pricesFound = uniqBy(prices, p => p.display.toLowerCase());
+  const freeFound = /\bfree\b/i.test(text);
+
+  // Promise and headline lines: outcome language, early position helps.
+  const outcomeRe = /\b(save|grow|sell|book|get|turn|stop|without|more|faster|increase|cut|launch|find|win|ship|automate|convert|double|build|write|send|fill|close)\b/i;
+  const ctaOnlyRe = /^(buy|checkout|start|get started|sign up|add to cart|subscribe|order|book a|try|join)\b/i;
+  const promiseLines = [];
+  units.forEach((line, i) => {
+    if (line.length < 14 || line.length > 120) return;
+    if (ctaOnlyRe.test(line) && line.length < 45) return;
+    if (/^[$£€₦]?\d/.test(line)) return;
+    if (/[$£€₦]\s?\d/.test(line)) return;
+    if (/\b(reviews?|rated|guarantee|refund|limited|spots left|add to cart|free trial)\b/i.test(line)) return;
+    let points = 0;
+    if (outcomeRe.test(line)) points += 2;
+    if (/\byou(r)?\b/i.test(line)) points += 1;
+    if (/\d/.test(line)) points += 1;
+    if (i < 3 && line.length >= 20) points += 2;
+    if (points >= 3) promiseLines.push({ text: clip(line), points });
+  });
+  const promises = uniqBy(promiseLines.sort((a, b) => b.points - a.points), p => p.text.toLowerCase()).slice(0, 4);
+
+  // Proof signals by type, each with its quoted line.
+  const proofRules = [
+    ["reviews", "Reviews or rating", /\b(reviews?|testimonials?|rated|rating|stars?|★)\b/i],
+    ["numbers", "Customer or result numbers", /\b\d[\d,]*\+?\s*(customers|users|stores|founders|teams|orders|sales|clients|businesses|reviews)\b|\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?x\b|\b\d\.\d\s*(?:\/\s*5|stars?)\b/i],
+    ["guarantee", "Guarantee or refund", /\b(guarantee|money[- ]back|refund|risk[- ]free)\b/i],
+    ["logos", "Logos or featured proof", /\b(trusted by|featured in|as seen|customers include|used by teams at)\b/i],
+    ["case", "Case study or named result", /\b(case study|increased .{0,30} by|results? for|before and after)\b/i],
+  ];
+  const proofSignals = [];
+  for (const [type, label2, re] of proofRules) {
+    for (const line of units) if (re.test(line)) proofSignals.push({ type, label: label2, evidence: clip(line) });
+  }
+  const proof = uniqBy(proofSignals, p => p.type + "|" + p.evidence.toLowerCase()).slice(0, 10);
+  const proofTypes = [...new Set(proof.map(p => p.type))];
+
+  const urgencyRe = /\b(limited|ends? (today|tonight|friday|monday|soon)|only \d+ (left|spots|seats)|spots? left|deadline|hurry|last chance|sale ends|offer ends|this week only|while stocks last|closing soon)\b/i;
+  const urgency = uniqBy(units.filter(l => urgencyRe.test(l)).map(l => ({ evidence: clip(l) })), u => u.evidence.toLowerCase()).slice(0, 5);
+
+  const ctaRe = /\b(buy now|checkout|add to cart|start (free|now|your)|get started|sign up|subscribe|order now|book a (demo|call)|try (it )?free|join now|claim|pay now|start trial)\b/i;
+  const ctas = uniqBy(units.filter(l => ctaRe.test(l)).map(l => ({ evidence: clip(l) })), c => c.evidence.toLowerCase()).slice(0, 6);
+  const checkoutWords = /\b(checkout|cart|pay|payment|card required|no card)\b/i.test(text);
+
+  const gapDefs = [
+    ["price", "No price in the pasted text", pricesFound.length === 0, "A buyer cannot compare cost without leaving the page or asking."],
+    ["promise", "No clear promise line", promises.length === 0, "No headline line states an outcome for a named buyer."],
+    ["reviews", "No reviews or rating", !proofTypes.includes("reviews"), "No review count, rating or testimonial was pasted."],
+    ["numbers", "No customer or result numbers", !proofTypes.includes("numbers"), "Claims carry no count, percent or result figure."],
+    ["guarantee", "No guarantee or refund line", !proofTypes.includes("guarantee"), "Nothing in the text lowers the risk of trying."],
+    ["logos", "No logos or featured proof", !proofTypes.includes("logos"), "No trusted by, featured in or named customer proof."],
+    ["urgency", "No dated reason to act now", urgency.length === 0, "No deadline, limit or closing date in the text."],
+    ["cta", "No clear call to action", ctas.length === 0, "No buy, start, book or checkout line was pasted."],
+  ];
+  const gaps = gapDefs.filter(g => g[2]).map(([id, label3, , detail]) => ({ id, label: label3, detail }));
+
+  const ev = (list, pick) => list.length ? '"' + pick(list[0]) + '"' : NOT_FOUND;
+  const hasNumberPromise = promises.some(p => /\d/.test(p.text));
+  const rows = [
+    { id: "promise", label: "Promise clarity",
+      score: promises.length ? clampScore(30 + Math.min(2, promises.length - 1) * 12 + (hasNumberPromise ? 10 : 0) + (promises.some(p => /\byou(r)?\b/i.test(p.text)) ? 12 : 0) + (promises[0].text.length >= 25 && promises[0].text.length <= 85 ? 10 : 0)) : 0,
+      evidence: ev(promises, p => p.text),
+      note: promises.length + " promise line(s) found. Score rises with count, a number, you language and headline length." },
+    { id: "price", label: "Price visibility",
+      score: pricesFound.length ? clampScore(35 + Math.min(3, pricesFound.length - 1) * 12 + (pricesFound.some(p => p.period) ? 15 : 0) + (new Set(pricesFound.map(p => p.amount)).size > 1 ? 8 : 0) + (freeFound ? 5 : 0)) : 0,
+      evidence: ev(pricesFound, p => p.evidence),
+      note: pricesFound.length + " distinct price(s) found" + (pricesFound.length ? ": " + pricesFound.map(p => p.display).join(", ") + "." : ".") },
+    { id: "trust", label: "Trust proof",
+      score: clampScore((proofTypes.includes("reviews") ? 26 : 0) + (proofTypes.includes("numbers") ? 22 : 0) + (proofTypes.includes("guarantee") ? 20 : 0) + (proofTypes.includes("logos") ? 18 : 0) + (proofTypes.includes("case") ? 14 : 0)),
+      evidence: ev(proof, p => p.evidence),
+      note: proofTypes.length + " of 5 proof types found" + (proofTypes.length ? ": " + proofTypes.join(", ") + "." : ".") },
+    { id: "urgency", label: "Offer urgency",
+      score: urgency.length ? clampScore(42 + Math.min(2, urgency.length - 1) * 14 + (urgency.some(u => /\d|friday|monday|today|tonight|deadline/i.test(u.evidence)) ? 16 : 0)) : 0,
+      evidence: ev(urgency, u => u.evidence),
+      note: urgency.length + " urgency line(s) found. A specific date or remaining count scores higher." },
+    { id: "checkout", label: "Checkout path in text",
+      score: ctas.length ? clampScore(35 + Math.min(3, ctas.length - 1) * 12 + (checkoutWords ? 15 : 0) + (/free trial|no card/i.test(text) ? 10 : 0)) : 0,
+      evidence: ev(ctas, c => c.evidence),
+      note: ctas.length + " call to action line(s) found. Pasted text cannot judge mobile layout, so this scores words only." },
+  ];
+  const total = meanScore(rows);
+  const ok = wordCount >= 8;
+  return {
+    ok, label, wordCount, lineCount: lines.length, truncated,
+    message: ok ? "Parsed " + wordCount + " words from the pasted text. Scores come only from evidence quoted below."
+      : "Paste more of the rival page first. At least a headline, a price line and a call to action give the parser something real to score.",
+    prices: pricesFound, freeFound, promises, proof, proofTypes, urgency, ctas, gaps, rows, total,
+    verdict: !ok ? "Not enough pasted text to judge this rival."
+      : total >= 70 ? "Strong page in the pasted text. Win on a narrower buyer, a dated proof point, or a lower risk first step."
+      : total >= 45 ? "Beat them on the gaps below. Put the missing price, proof or guarantee where a buyer sees it first."
+      : "Open lane in the pasted text. Price, proof or the next step is missing, so a clear page can win the click.",
+    counterOffers: counterOffersFromEvidence({ gaps, prices: pricesFound, proofTypes, total }),
+    source: "pasted text only, parsed in this browser",
+  };
+}
+export const evidenceReceipt = parseRivalText;
+
+export function counterOffersFromEvidence({ gaps = [], prices = [], proofTypes = [], total = 0 } = {}) {
+  const byGap = {
+    price: { title: "Put one exact price above the fold", basedOn: "No price in the pasted text", offer: "Lead with a single starting price and what it includes, so the buyer never has to ask what it costs." },
+    promise: { title: "Name the buyer and the outcome in one line", basedOn: "No clear promise line", offer: "Write the headline for one buyer type with a dated result, for example first result in 7 days or the setup is free." },
+    reviews: { title: "Show a review count with a name attached", basedOn: "No reviews or rating", offer: "Put a real rating, review count and one named quote next to the price, not buried at the bottom." },
+    numbers: { title: "Publish one counted result", basedOn: "No customer or result numbers", offer: "State how many buyers, orders or hours saved, with the date it was counted. One true number beats five adjectives." },
+    guarantee: { title: "Remove the risk in writing", basedOn: "No guarantee or refund line", offer: "Offer a plain refund window or a first result guarantee beside the buy button, with the exact terms." },
+    logos: { title: "Borrow proof the rival does not show", basedOn: "No logos or featured proof", offer: "Show named customers, marketplaces or communities that already trust you, only where you have permission." },
+    urgency: { title: "Give a real reason to buy this week", basedOn: "No dated reason to act now", offer: "Use a true dated bonus, cohort start or price change date. No fake countdown." },
+    cta: { title: "One obvious next step", basedOn: "No clear call to action", offer: "Use one repeated action with the price beside it, for example Start for $29 once, no card for the sample." },
+  };
+  const offers = gaps.map(g => byGap[g.id]).filter(Boolean);
+  const entry = prices.length ? [...prices].sort((a, b) => a.amount - b.amount)[0] : null;
+  const fillers = [
+    entry
+      ? { title: "Anchor against their entry price", basedOn: "Lowest price found: " + entry.display, offer: "Price the first step under or beside " + entry.display + " with proof included, so the comparison is cost plus evidence, not cost alone." }
+      : { title: "Sample first, payment second", basedOn: "No entry price to anchor against", offer: "Give a free sample result before asking for payment, then charge once for the full version." },
+    { title: "Proof before payment", basedOn: proofTypes.length ? "Proof types present: " + proofTypes.join(", ") : "No proof types found", offer: "Show the evidence a buyer can check in under a minute, then ask for the order. Date every claim." },
+    { title: "Narrower buyer, faster first result", basedOn: "Rival strength from pasted text: " + clampScore(total) + " / 100", offer: "Pick one buyer type the rival page speaks to only in general, and promise their first result by a named day." },
+  ];
+  for (const f of fillers) { if (offers.length >= 3) break; if (!offers.some(o => o.title === f.title)) offers.push(f); }
+  return offers.slice(0, 3);
+}

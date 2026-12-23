@@ -119,6 +119,26 @@
 </div>
 </section>
 
+
+<section id="paste" class="paste">
+<h2>Paste a rival page. Get an evidence receipt.</h2>
+<p class="sub">This part is real now. Copy the visible text from a rival home or pricing page and paste it here. The parser runs in your browser, nothing is fetched and nothing is sent anywhere. Every score below is computed from evidence quoted out of your pasted text, so a different page prints a different receipt.</p>
+<form id="pasteForm" class="pasteForm">
+<label for="pasteLabel">Rival page label, optional</label>
+<input id="pasteLabel" type="text" placeholder="rivalstore.com/pricing" value="sample-rival.example/pricing" autocomplete="off">
+<label for="pasteText">Rival page text</label>
+<textarea id="pasteText" rows="9" placeholder="Paste the rival headline, price lines, proof, guarantee and call to action here."></textarea>
+<div class="pasteBtns">
+<button type="submit">Parse pasted text</button>
+<button type="button" id="pasteSample" class="ghostBtn">Load sample rival text</button>
+<button type="button" id="pasteClear" class="ghostBtn">Clear</button>
+</div>
+<p class="fine">The box starts with sample rival text so you can see a real parse at once. Replace it with a real rival page to score that page. Pasted text cannot show layout, speed or mobile checkout, so the checkout score reads the words only and says so.</p>
+<p class="emailMsg" id="pasteMsg" aria-live="polite"></p>
+</form>
+<div id="pasteResult" aria-live="polite"></div>
+</section>
+
 <section class="how"><h2>How the live version is planned to work</h2>
 <p class="sub">Planned only. Context.dev is not connected, the Hackmas credits have not been claimed, and nothing on this page uses live Context.dev data.</p>
 <div class="cards">
@@ -181,6 +201,46 @@
 <li>Never share passwords or API keys with judges.</li>
 </ul>
 <button id="csvBtn" class="ghost">Download proof CSV template</button>
+</section>
+
+
+<section id="real" class="real">
+<h2>What is real, what is simulated, what is an owner step</h2>
+<p class="sub">No blended claims. Each part of this page sits in exactly one row state.</p>
+<div class="tableWrap"><table class="realTable">
+<thead><tr><th scope="col">Part</th><th scope="col">State</th><th scope="col">What that means</th></tr></thead>
+<tbody>
+<tr><td>Paste a rival page parser</td><td><span class="state realNow">Real now</span></td><td>Runs in your browser on text you paste. Prices, promise lines, proof, urgency and calls to action are extracted and quoted. Scores change with the input. Nothing is fetched or sent.</td></tr>
+<tr><td>Profit calculator and proof CSV</td><td><span class="state realNow">Real now</span></td><td>Arithmetic on numbers you type, plus a downloadable CSV template. No records are stored or submitted.</td></tr>
+<tr><td>Email save</td><td><span class="state realNow">Real now, local only</span></td><td>Saves in this browser using localStorage. No backend is connected, nothing is sent, and no launch email can be sent from it yet.</td></tr>
+<tr><td>URL sample receipt scores</td><td><span class="state simulated">Simulated</span></td><td>The five scores from a typed URL are a labelled demo. No rival page was read to make them.</td></tr>
+<tr><td>Full receipt preview</td><td><span class="state simulated">Simulated</span></td><td>Choosing $29 or $99 opens a demo preview. Prices, screenshots and brand data inside it say not collected, because they were not.</td></tr>
+<tr><td>Context.dev site map, scrape, brand and monitor</td><td><span class="state owner">Owner step</span></td><td>Planned only. Context.dev is not connected and the Hackmas credits have not been claimed. Claiming credits and adding the key on a server is owner step one for DoN.</td></tr>
+<tr><td>Checkout for $0, $29 and $99 plans</td><td><span class="state owner">Owner step</span></td><td>Checkout is not live and no payment is taken on this page. Connecting one checkout product is an owner step after deploy approval.</td></tr>
+<tr><td>Weekly rival watch and change alerts</td><td><span class="state owner">Owner step</span></td><td>Needs the Context.dev monitor plus a real email backend. Neither exists yet, so no alert can be sent today.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="faq" class="faq">
+<h2>Questions a buyer would ask</h2>
+<details><summary>Does the parser read the rival website for me?</summary><p>No. You paste the visible page text and it parses that text in your browser. Automatic reading of public pages through Context.dev is planned, not connected, and the credits have not been claimed.</p></details>
+<details><summary>Why did two rival pages get different scores?</summary><p>Because the scores count evidence in the pasted text: distinct prices, promise lines, proof types, urgency lines and calls to action. Each score line quotes the evidence it used, or says not found in pasted text.</p></details>
+<details><summary>What should I paste for a fair score?</summary><p>The headline, the price block, any reviews or numbers, the guarantee line and the buy or start button text. If you leave the price block out, price visibility scores zero and the receipt says why.</p></details>
+<details><summary>Can I buy the full receipt today?</summary><p>No. Checkout is not live yet and no payment is taken here. The $0 sample, $29 Full Receipt and $99 Founding Watch prices are shown so the offer is clear before checkout opens.</p></details>
+<details><summary>Where does my pasted text or email go?</summary><p>Pasted text stays in this page and is parsed locally. A saved email stays in this browser using localStorage. Neither is sent anywhere because no backend is connected.</p></details>
+<details><summary>What does the full receipt add when it is live?</summary><p>Exact prices with source links, proof gaps page by page, screenshots, a brand sheet, three counter offers, five post hooks and one outreach script. Until Context.dev and checkout are connected, that delivery is a labelled demo preview.</p></details>
+</section>
+
+<section id="roadmap" class="roadmap">
+<h2>Roadmap, in order</h2>
+<p class="sub">Each step unlocks the next. Nothing below is claimed as done until it is tested the way a buyer would use it.</p>
+<ol class="roadList">
+<li><strong>Now.</strong> Paste parser, evidence receipt, profit calculator and honest sample on this page. Real in the browser, no account needed.</li>
+<li><strong>Owner step.</strong> Claim the Hackmas Context.dev credits, then connect the key on a server only. Never in browser code, never a visitor key.</li>
+<li><strong>Next build.</strong> Server side site map and scrape for home and pricing pages, cached by host, feeding the same evidence parser so URL receipts quote real pages.</li>
+<li><strong>Then.</strong> Brand sheet and screenshots in the full receipt, plus one checkout product for the $29 Full Receipt and $99 Founding Watch.</li>
+<li><strong>After checkout.</strong> Weekly monitor runs, change alerts through a real email backend, and profit proof exports from real orders only.</li>
+</ol>
 </section>
 
 <section class="launch"><h2>Launch plan for DoN</h2>

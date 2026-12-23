@@ -1,4 +1,4 @@
-import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv } from "./core.js";
+import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND } from "./core.js";
 const $ = (s) => document.querySelector(s);
 let current = { host: "example-rival.com", cat: "saas" };
 let choice = null;
@@ -204,3 +204,43 @@ $("#csvBtn").addEventListener("click", () => {
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
   a.download = "hackmas-profit-proof-template.csv"; a.click(); URL.revokeObjectURL(a.href);
 });
+
+// Paste parser. Real now: parses text the visitor pastes, in this
+// browser only. Pasted text is escaped before it touches the page.
+const esc = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+function evidenceList(title, items, render) {
+  const body = items.length
+    ? "<ul>" + items.map(i => "<li>" + render(i) + "</li>").join("") + "</ul>"
+    : "<p class=\"notFound\">" + NOT_FOUND + "</p>";
+  return "<div class=\"evBox\"><h4>" + esc(title) + " <span>" + items.length + "</span></h4>" + body + "</div>";
+}
+function renderPaste() {
+  const r = parseRivalText($("#pasteText").value, { urlLabel: $("#pasteLabel").value });
+  $("#pasteMsg").textContent = r.message;
+  const rows = r.rows.map(x => {
+    const score = clampScore(x.score);
+    return `<div class="rRow"><div class="rRowTop"><span>${esc(x.label)}</span><span>${score} / 100</span></div>` +
+      `<div class="bar" role="meter" aria-label="${esc(x.label)} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"><i style="width:${barWidthPercent(score)}%"></i></div>` +
+      `<p class="evidence">Evidence: ${esc(x.evidence)}</p><p>${esc(x.note)}</p></div>`;
+  }).join("");
+  $("#pasteResult").innerHTML =
+    `<div class="receipt evidenceReceipt"><div class="rHead"><span>EVIDENCE RECEIPT</span><strong>${esc(r.label)}</strong>` +
+    `<small>Real parse of pasted text. ${esc(r.source)}. ${r.wordCount} words, ${r.lineCount} lines${r.truncated ? ", first 20,000 characters used" : ""}.</small></div>` +
+    `<div class="evScore"><span>Rival strength from pasted text</span><strong>${clampScore(r.total)}</strong><small>/ 100</small><p>${esc(r.verdict)}</p></div>` +
+    `<p class="meanLine">Rival strength is the arithmetic mean: ${esc(meanEquation(r.rows))}</p>` + rows +
+    `<div class="evGrid">` +
+    evidenceList("Prices found", r.prices, x => "<b>" + esc(x.display) + "</b> in \"" + esc(x.evidence) + "\"") +
+    evidenceList("Promise lines", r.promises, x => "\"" + esc(x.text) + "\"") +
+    evidenceList("Proof signals", r.proof, x => "<b>" + esc(x.label) + ":</b> \"" + esc(x.evidence) + "\"") +
+    evidenceList("Urgency signals", r.urgency, x => "\"" + esc(x.evidence) + "\"") +
+    evidenceList("Call to action signals", r.ctas, x => "\"" + esc(x.evidence) + "\"") +
+    evidenceList("Missing proof gaps", r.gaps, x => "<b>" + esc(x.label) + ".</b> " + esc(x.detail)) +
+    `</div><div class="fSection"><h3>Three counter offers from the gaps</h3><ol>` +
+    r.counterOffers.map(o => `<li><b>${esc(o.title)}.</b> ${esc(o.offer)} <span class="basedOn">Based on: ${esc(o.basedOn)}.</span></li>`).join("") +
+    `</ol></div><div class="barcode" aria-hidden="true"></div><small>Evidence quoted from your pasted text. Nothing was fetched or sent.</small></div>`;
+}
+$("#pasteText").value = SAMPLE_RIVAL_TEXT;
+renderPaste();
+$("#pasteForm").addEventListener("submit", (e) => { e.preventDefault(); renderPaste(); $("#pasteResult").scrollIntoView({ behavior: "smooth", block: "start" }); });
+$("#pasteSample").addEventListener("click", () => { $("#pasteText").value = SAMPLE_RIVAL_TEXT; $("#pasteLabel").value = "sample-rival.example/pricing"; renderPaste(); });
+$("#pasteClear").addEventListener("click", () => { $("#pasteText").value = ""; renderPaste(); $("#pasteText").focus(); });

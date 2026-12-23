@@ -2,6 +2,8 @@
 
 A Hackmas product concept for DoN. Paste a rival URL, get a receipt style teardown of what they charge, what they promise, where proof is missing, and three counter offers to test this week.
 
+Real now: the paste a rival page parser. Paste visible rival page text and it extracts prices, promise lines, proof signals, urgency and calls to action in the browser, quotes the evidence for each score, lists missing proof gaps and builds three counter offers from those gaps. Different pasted text gives a different receipt. Nothing is fetched or sent. The page also carries a what is real table (real now vs simulated vs owner step), an FAQ and a roadmap.
+
 Prototype status: local only. Demo scores are simulated and labelled. Context.dev is not connected, credits have not been claimed, no key was entered, checkout is not live, no payment is taken, nothing was deployed or submitted. Choosing a paid plan only previews full receipt delivery. Connecting checkout and Context.dev are owner steps.
 
 Score bars use a correct arithmetic scale: the track is 0 to 100 with ticks at 0, 25, 50, 75 and 100, and the fill length equals the score as a percent of the full track, so 50 fills exactly half. Rival strength is the arithmetic mean of the five scores, and the equation is printed on the receipt.
