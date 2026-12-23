@@ -1,0 +1,37 @@
+name: Deploy original cream site
+on:
+  push:
+    paths:
+      - 'rival-original-cream-receipt.zip'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract exact zip without modifying its files
+        run: |
+          set -e
+          rm -rf /tmp/rival-original
+          mkdir -p /tmp/rival-original
+          unzip -o rival-original-cream-receipt.zip -d /tmp/rival-original
+          find /tmp/rival-original -type f | sort
+          SRC=/tmp/rival-original
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find /tmp/rival-original -name index.html -print -quit)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "Source directory: $SRC"
+          cp -a "$SRC"/. .
+          rm -f rival-original-cream-receipt.zip
+          grep -R -i -n "stillj046@gmail.com" --exclude-dir=.git . || echo "Gmail address not found in extracted files"
+          grep -R -i -n "cream" --include='*.css' --include='*.html' . || echo "No literal cream token found"
+      - name: Commit extracted site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Deploy original cream Rival Receipt"
+          git push
