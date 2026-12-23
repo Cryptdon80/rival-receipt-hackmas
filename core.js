@@ -1443,3 +1443,65 @@ export function winLossSummary(entries) {
     avgWonValue: avg(won), avgLostValue: avg(lost), byReason, rivals,
     topLossReason: byReason.filter((x) => x.lost > 0).sort((a, b) => b.lost - a.lost)[0] || null };
 }
+
+// Super cycle 2: break even, evidence only openers, positioning gaps.
+// Local maths on pasted text and typed numbers. Context.dev and checkout stay off.
+export function breakEven({ price = 29, feePct = 2.9, feeFixed = 0.3, deliveryCost = 1, fixedCosts = 0, targetProfit = 0 } = {}) {
+  const p = Math.max(0, Number(price) || 0);
+  const pct = Math.max(0, Math.min(100, Number(feePct) || 0));
+  const perSaleFee = Math.round((p * pct / 100 + Math.max(0, Number(feeFixed) || 0)) * 100) / 100;
+  const delivery = Math.max(0, Number(deliveryCost) || 0);
+  const contribution = Math.round((p - perSaleFee - delivery) * 100) / 100;
+  const fixed = Math.max(0, Number(fixedCosts) || 0);
+  const target = Math.max(0, Number(targetProfit) || 0);
+  const salesFor = (amount) => contribution > 0 ? Math.ceil(amount / contribution) : null;
+  return { price: p, feePct: pct, perSaleFee, deliveryCost: delivery, contribution,
+    fixedCosts: fixed, targetProfit: target,
+    salesToBreakEven: fixed === 0 ? 0 : salesFor(fixed),
+    salesForTarget: salesFor(fixed + target),
+    verdict: contribution <= 0
+      ? "Each sale loses money after fees and delivery. Raise the price or cut delivery cost before selling."
+      : "Each sale keeps $" + contribution.toFixed(2) + " after fees and delivery. "
+        + (fixed === 0 ? "No fixed costs entered, so sale one is profit before refunds."
+          : "You need " + salesFor(fixed) + " sales to cover fixed costs"
+            + (target ? " and " + salesFor(fixed + target) + " sales to clear $" + target + " profit." : ".")),
+    limit: "Planning maths from numbers you type. Hackmas counts completed payments minus refunds, chargebacks, fees, marketing and delivery. No checkout is live here." };
+}
+export function outreachOpeners(receipt, { ownOffer = "a one page rival receipt" } = {}) {
+  const r = receipt && typeof receipt === "object" ? receipt : {};
+  const offer = String(ownOffer || "a one page rival receipt").trim().slice(0, 80);
+  const openers = [];
+  const price = (r.prices || [])[0];
+  if (price) openers.push({ angle: "Price anchor", evidence: price.evidence || price.display,
+    text: "Saw the rival page lists " + price.display + ". I made " + offer + " that lines that price up against the proof on the same page. Want the free sample?" });
+  const gap = (r.gaps || [])[0];
+  if (gap) openers.push({ angle: "Proof gap", evidence: gap.label || String(gap),
+    text: "One thing stood out on the rival page: " + String(gap.label || gap).toLowerCase() + ". That is the opening a smaller offer can win on. I can show you the receipt." });
+  const promise = (r.promises || [])[0];
+  if (promise) openers.push({ angle: "Promise check", evidence: promise.evidence || promise.text || String(promise),
+    text: "The rival page promises: " + String(promise.text || promise).slice(0, 90) + ". I checked what proof sits behind that line. Happy to share the one page version." });
+  if (!openers.length) openers.push({ angle: "No evidence yet", evidence: NOT_FOUND,
+    text: "Parse a rival page first. Openers here only quote evidence found in pasted text, so there is nothing honest to send yet." });
+  return { openers, count: openers.length,
+    limit: "Drafts built only from quoted pasted evidence. Nothing is sent, and no rival claim is invented." };
+}
+export function positioningGaps(ownText, rivalReceipt) {
+  const own = parseRivalText(ownText || "", { urlLabel: "your page" });
+  const rival = rivalReceipt && typeof rivalReceipt === "object" ? rivalReceipt : parseRivalText("", {});
+  const axis = (label, ownVal, rivalVal, fix) => ({
+    label, own: ownVal, rival: rivalVal,
+    state: ownVal > rivalVal ? "ahead" : ownVal < rivalVal ? "behind" : "level",
+    fix: ownVal < rivalVal ? fix : "Hold this line. It is not where you lose." });
+  const rows = [
+    axis("Prices shown", own.prices.length, (rival.prices || []).length, "Put one clear price where a buyer sees it without hunting."),
+    axis("Proof types", (own.proofTypes || []).length, (rival.proofTypes || []).length, "Add one proof type the rival already shows, such as a named result or a guarantee."),
+    axis("Promises made", own.promises.length, (rival.promises || []).length, "Say the outcome in one plain line near the price."),
+    axis("Calls to action", own.ctas.length, (rival.ctas || []).length, "Give the page one obvious next step.")
+  ];
+  const behind = rows.filter((x) => x.state === "behind");
+  return { rows, ownScore: own.total, rivalScore: rival.total ?? null, behind: behind.length,
+    verdict: !String(ownText || "").trim() ? "Paste your own page text to compare it against the rival receipt."
+      : behind.length ? "Behind on " + behind.map((x) => x.label.toLowerCase()).join(", ") + ". Fix the first one before touching design."
+      : "Level or ahead on every counted axis. Win on the offer itself, not on page furniture.",
+    limit: "Counts evidence in two pasted texts. Context.dev is not connected, so neither page was fetched." };
+}
