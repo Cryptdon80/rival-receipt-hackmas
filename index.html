@@ -142,7 +142,7 @@
 
 <section id="paste" class="paste">
 <h2>Paste a rival page. Get an evidence receipt.</h2>
-<p class="sub">This part is real now. Copy the visible text from a rival home or pricing page and paste it here. The parser runs in your browser, nothing is fetched and nothing is sent anywhere. Every score below is computed from evidence quoted out of your pasted text, so a different page prints a different receipt.</p>
+<p class="sub">This part is real now. Copy the visible text from a rival home or pricing page and paste it here. The parser runs in your browser, nothing is fetched and nothing is sent anywhere. Every score below is computed from evidence quoted out of your pasted text, so a different page prints a different receipt. Each price, promise, proof, urgency and call to action line carries its exact character span in your text, and the receipt highlights those spans in a source view of your paste.</p>
 <form id="pasteForm" class="pasteForm">
 <label for="pasteLabel">Rival page label, optional</label>
 <input id="pasteLabel" type="text" placeholder="rivalstore.com/pricing" value="sample-rival.example/pricing" autocomplete="off">
@@ -157,6 +157,13 @@
 <p class="emailMsg" id="pasteMsg" aria-live="polite"></p>
 </form>
 <div id="pasteResult" aria-live="polite"></div>
+</section>
+
+<section id="messy" class="messy">
+<h2>Messy input test set</h2>
+<p class="sub">Real rival pages are messy, so the parser is tested on messy text, not just the tidy sample. These labelled fixtures run through the same parser in your browser when this page loads: all caps, emoji, an HTML and script injection attempt, duplicate prices, naira, pound and euro prices, price ranges, no-space prices, navigation and footer junk, a contradictory guarantee, a very long single line, unicode text, and tabs with CRLF line breaks and a repeated line. Every fixture also checks that each evidence span slices back to its exact quote in the fixture text. The counts below are computed from that live run. If a fixture fails, it shows as failing here.</p>
+<div id="messyResult" aria-live="polite"><p class="fine">Running the messy fixtures in your browser.</p></div>
+<p class="fine">These fixtures are labelled test text written for this page, not live rival data. Context.dev is still not connected and no rival page was fetched to make them.</p>
 </section>
 
 <section class="how"><h2>How the live version is planned to work</h2>
@@ -230,7 +237,7 @@
 <div class="tableWrap"><table class="realTable">
 <thead><tr><th scope="col">Part</th><th scope="col">State</th><th scope="col">What that means</th></tr></thead>
 <tbody>
-<tr><td>Paste a rival page parser</td><td><span class="state realNow">Real now</span></td><td>Runs in your browser on text you paste. Prices, promise lines, proof, urgency and calls to action are extracted and quoted. Scores change with the input. Nothing is fetched or sent.</td></tr>
+<tr><td>Paste a rival page parser</td><td><span class="state realNow">Real now</span></td><td>Runs in your browser on text you paste. Prices, promise lines, proof, urgency and calls to action are extracted and quoted with exact character spans, highlighted in a source view of your paste. The messy input test set on this page runs labelled fixtures through the same parser and counts the results live. Scores change with the input. Nothing is fetched or sent.</td></tr>
 <tr><td>Profit calculator and proof CSV</td><td><span class="state realNow">Real now</span></td><td>Arithmetic on numbers you type, plus a downloadable CSV template. No records are stored or submitted.</td></tr>
 <tr><td>Email save</td><td><span class="state realNow">Real now, local only</span></td><td>Saves in this browser using localStorage. No backend is connected, nothing is sent, and no launch email can be sent from it yet.</td></tr>
 <tr><td>URL sample receipt scores</td><td><span class="state simulated">Simulated</span></td><td>The five scores from a typed URL are a labelled demo. No rival page was read to make them.</td></tr>

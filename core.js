@@ -235,50 +235,256 @@ const clip = (s, n = 140) => {
   const t = String(s || "").replace(/\s+/g, " ").trim();
   return t.length > n ? t.slice(0, n - 1).trimEnd() + "..." : t;
 };
-const uniqBy = (items, key) => {
-  const seen = new Set(), out = [];
-  for (const it of items) { const k = key(it); if (!seen.has(k)) { seen.add(k); out.push(it); } }
+
+// Evidence spans. Every extracted item carries span {start, end, quote}
+// where start and end are string offsets into the original pasted text,
+// so source.slice(start, end) === quote always. Repeated identical lines
+// keep separate occurrence spans, so each repeat points at its own place
+// in the source instead of collapsing onto the first match.
+export function makeSpan(source, start, end) {
+  return { start, end, quote: String(source).slice(start, end) };
+}
+export function verifySpan(source, span) {
+  return Boolean(span) && Number.isInteger(span.start) && Number.isInteger(span.end) &&
+    span.start >= 0 && span.end > span.start && span.end <= String(source).length &&
+    String(source).slice(span.start, span.end) === span.quote;
+}
+
+// Split the pasted text into units (lines, then sentences, then chunks of
+// very long run-on lines) while remembering where each unit sits in the
+// original text. CRLF, CR and LF line breaks all work, and leading list
+// markers are skipped by moving the start offset, never by editing text.
+function buildUnits(raw) {
+  const units = [];
+  let lineCount = 0;
+  const pushUnit = (start, end, lineIndex) => {
+    if (end <= start) return;
+    units.push({ start, end, text: raw.slice(start, end), lineIndex, index: units.length });
+  };
+  const pushChunked = (start, end, lineIndex) => {
+    let s = start;
+    while (end - s > 180) {
+      let cut = raw.lastIndexOf(" ", s + 180);
+      if (cut <= s + 40) cut = raw.lastIndexOf("\t", s + 180);
+      if (cut <= s + 40) cut = s + 180;
+      let e = cut;
+      while (e > s && /\s/.test(raw[e - 1])) e -= 1;
+      pushUnit(s, e, lineIndex);
+      s = cut;
+      while (s < end && /\s/.test(raw[s])) s += 1;
+    }
+    pushUnit(s, end, lineIndex);
+  };
+  const pushSegment = (start, end, lineIndex) => {
+    let s = start, e = end;
+    while (s < e && /\s/.test(raw[s])) s += 1;
+    while (e > s && /\s/.test(raw[e - 1])) e -= 1;
+    if (e <= s) return;
+    if (e - s <= 180) { pushUnit(s, e, lineIndex); return; }
+    // Long paragraph: sentence pieces first, chunking any run-on piece.
+    const text = raw.slice(s, e);
+    let last = 0, split = false;
+    for (const m of text.matchAll(/[.!?]+["')\]]*(?=\s|$)/g)) {
+      const pieceEnd = m.index + m[0].length;
+      if (pieceEnd <= last) continue;
+      split = true;
+      const piece = text.slice(last, pieceEnd);
+      const lead = piece.length - piece.trimStart().length;
+      const trail = piece.length - piece.trimEnd().length;
+      const ps = s + last + lead, pe = s + pieceEnd - trail;
+      if (pe - ps > 180) pushChunked(ps, pe, lineIndex); else pushUnit(ps, pe, lineIndex);
+      last = pieceEnd;
+    }
+    if (!split || last < text.length) {
+      const rest = text.slice(last);
+      const lead = rest.length - rest.trimStart().length;
+      const trail = rest.length - rest.trimEnd().length;
+      const ps = s + last + lead, pe = e - trail;
+      if (pe > ps) { if (pe - ps > 180) pushChunked(ps, pe, lineIndex); else pushUnit(ps, pe, lineIndex); }
+    }
+  };
+  let lineStart = 0, lineIndex = 0;
+  for (let i = 0; i <= raw.length; i += 1) {
+    const atEnd = i === raw.length;
+    if (!atEnd && raw[i] !== "\n" && raw[i] !== "\r") continue;
+    let s = lineStart, e = i;
+    const lead = raw.slice(s, e).match(/^[\s\-*•>#]+/);
+    if (lead) s += lead[0].length;
+    while (e > s && /\s/.test(raw[e - 1])) e -= 1;
+    if (e > s) { lineCount += 1; pushSegment(s, e, lineIndex); }
+    lineIndex += 1;
+    if (atEnd) break;
+    if (raw[i] === "\r" && raw[i + 1] === "\n") i += 1;
+    lineStart = i + 1;
+  }
+  return { units, lineCount };
+}
+
+// Matching runs on a whitespace-collapsed copy of each unit so tabs,
+// double spaces and stray gaps still match phrases like "money back" or
+// "start free trial". The index map translates every match back to exact
+// offsets in the original text, messy whitespace included in the quote.
+function normalizeUnit(unit) {
+  let norm = "";
+  const map = [];
+  for (let i = 0; i < unit.text.length; i += 1) {
+    const ch = unit.text[i];
+    if (/\s/.test(ch)) {
+      if (norm && !norm.endsWith(" ")) { norm += " "; map.push(unit.start + i); }
+      continue;
+    }
+    norm += ch;
+    map.push(unit.start + i);
+  }
+  if (norm.endsWith(" ")) { norm = norm.slice(0, -1); map.pop(); }
+  return { norm, map };
+}
+function spanFromNorm(raw, unit, normStart, normEnd) {
+  const { map } = unit._norm;
+  const start = map[normStart];
+  const end = map[normEnd - 1] + 1;
+  return makeSpan(raw, start, end);
+}
+
+const NAV_WORDS = ["home", "pricing", "features", "about", "login", "log in", "sign up", "contact", "blog", "products", "cart", "account", "menu", "search", "faq", "support", "dashboard"];
+function isJunkUnit(norm) {
+  const low = norm.toLowerCase();
+  if (/(©|\(c\)|copyright|all rights reserved|privacy policy|terms of (service|use)|cookie (policy|settings)|do not sell)/i.test(low)) return true;
+  const navHits = NAV_WORDS.filter(w => new RegExp("(^|[^a-z])" + w.replace(" ", "\\s+") + "([^a-z]|$)").test(low)).length;
+  const separators = (low.match(/[|•·/]/g) || []).length;
+  if (navHits >= 3 && separators >= 2) return true;
+  // A bare row of menu words with no sentence in it is navigation, not copy.
+  const tokens = low.replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean);
+  if (tokens.length >= 4 && tokens.every(t => NAV_WORDS.includes(t) || t === "in" || t === "up")) return true;
+  return false;
+}
+
+// Group identical items into one entry that keeps every occurrence span.
+// Distinct counts stay honest (a price pasted three times is one price),
+// while each repeat still points at its own offset in the source.
+function groupOccurrences(items, keyOf) {
+  const byKey = new Map(), out = [];
+  for (const item of items) {
+    const key = keyOf(item);
+    const existing = byKey.get(key);
+    if (existing) {
+      existing.occurrences.push(item.occurrence);
+      existing.occurrenceCount = existing.occurrences.length;
+    } else {
+      const entry = { ...item.entry, occurrences: [item.occurrence], occurrenceCount: 1 };
+      byKey.set(key, entry);
+      out.push(entry);
+    }
+  }
   return out;
-};
+}
+
+const AMOUNT_SRC = "(?:\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)";
+const PERIOD_SRC = "(?:\\s*(?:\\/\\s*|per\\s+|per(?=month|year)))?\\s*(month|monthly|mo|year|yearly|yr|once|one[- ]time)(?![a-z])";
+function parseAmount(token) {
+  const t = String(token);
+  if (/^\d{1,3}(,\d{3})+/.test(t)) return Number(t.replaceAll(",", ""));
+  return Number(t.replace(",", "."));
+}
+function canonicalPeriod(word) {
+  if (!word) return null;
+  const w = word.toLowerCase();
+  if (w === "month" || w === "monthly" || w === "mo") return "/month";
+  if (w === "year" || w === "yearly" || w === "yr") return "/year";
+  if (w === "once") return "once";
+  return "one-time";
+}
 
 export function parseRivalText(input, { urlLabel = "" } = {}) {
   const rawFull = String(input || "");
   const truncated = rawFull.length > 20000;
   const raw = rawFull.slice(0, 20000);
-  const lines = raw.split(/\r?\n/).map(l => l.replace(/^[\s\-*•>#]+/, "").trim()).filter(Boolean);
-  // Long pasted paragraphs still count: split them into sentences too.
-  const units = [];
-  for (const line of lines) {
-    if (line.length <= 180) units.push(line);
-    else for (const s of line.split(/(?<=[.!?])\s+/)) if (s.trim()) units.push(s.trim());
+  const { units, lineCount } = buildUnits(raw);
+  for (const unit of units) {
+    unit._norm = normalizeUnit(unit);
+    unit.norm = unit._norm.norm;
+    unit.junk = isJunkUnit(unit.norm);
+    unit.span = makeSpan(raw, unit.start, unit.end);
+    unit.evidence = clip(unit.norm);
   }
-  const text = units.join("\n");
+  const text = units.map(u => u.norm).join("\n");
   const labelNorm = normalizeUrl(urlLabel);
   const label = labelNorm ? labelNorm.host : clip(urlLabel, 60) || "pasted rival page";
   const wordCount = (raw.match(/\S+/g) || []).length;
 
-  // Prices, with the line each price was found on.
-  const prices = [];
-  const priceRe = /([$£€₦])\s?(\d[\d,]*(?:\.\d{1,2})?)(\s*(?:\/\s*(?:month|mo|year|yr)|per\s+(?:month|year)|once|one[- ]time))?/gi;
-  for (const line of units) {
-    for (const m of line.matchAll(priceRe)) {
-      const amount = Number(m[2].replaceAll(",", ""));
-      if (!Number.isFinite(amount)) continue;
-      const period = (m[3] || "").trim().toLowerCase().replace(/\s+/g, " ");
-      prices.push({ display: m[1] + m[2] + (period ? " " + period : ""), amount, currency: m[1], period: period || null, evidence: clip(line) });
+  // Prices. Ranges are read first as one price with a low and high end,
+  // so "$49-$99/month" is one ranged price, not two distinct prices.
+  // Duplicate prices group into one entry with every occurrence span.
+  const priceOccurrences = [];
+  const rangeRe = new RegExp("([$£€₦])\\s*(" + AMOUNT_SRC + ")(?:" + PERIOD_SRC + ")?\\s*(?:-|\\u2013|\\u2014|to)\\s*([$£€₦])?\\s*(" + AMOUNT_SRC + ")(?:" + PERIOD_SRC + ")?", "gi");
+  const symbolRe = new RegExp("([$£€₦])\\s*(" + AMOUNT_SRC + ")(?:" + PERIOD_SRC + ")?", "gi");
+  const symbolAfterRe = new RegExp("(" + AMOUNT_SRC + ")\\s*([$£€₦])(?:" + PERIOD_SRC + ")?", "gi");
+  const codeBeforeRe = new RegExp("\\b(USD|NGN|GBP|EUR)\\s*(" + AMOUNT_SRC + ")(?:" + PERIOD_SRC + ")?", "gi");
+  const codeAfterRe = new RegExp("(" + AMOUNT_SRC + ")\\s*(USD|NGN|GBP|EUR|dollars|naira|pounds|euros)\\b(?:" + PERIOD_SRC + ")?", "gi");
+  const codeSymbol = { USD: "$", NGN: "₦", GBP: "£", EUR: "€", DOLLARS: "$", NAIRA: "₦", POUNDS: "£", EUROS: "€" };
+  for (const unit of units) {
+    const consumed = [];
+    const overlaps = (s, e) => consumed.some(([cs, ce]) => s < ce && e > cs);
+    const addPrice = (m, fields) => {
+      const span = spanFromNorm(raw, unit, m.index, m.index + m[0].length);
+      priceOccurrences.push({
+        entry: { ...fields, evidence: unit.evidence, span, evidenceSpan: unit.span },
+        occurrence: { span, evidenceSpan: unit.span, evidence: unit.evidence },
+      });
+      consumed.push([m.index, m.index + m[0].length]);
+    };
+    for (const m of unit.norm.matchAll(rangeRe)) {
+      const amount = parseAmount(m[2]), amountHigh = parseAmount(m[5]);
+      if (!Number.isFinite(amount) || !Number.isFinite(amountHigh)) continue;
+      const period = canonicalPeriod(m[6] || m[3]);
+      const curHigh = m[4] || m[1];
+      addPrice(m, {
+        display: m[1] + m[2] + "-" + curHigh + m[5] + (period ? " " + period : ""),
+        amount, amountHigh, isRange: true, currency: m[1], period,
+      });
     }
-    for (const m of line.matchAll(/\b(\d+(?:\.\d{1,2})?)\s*(USD|dollars)\b/gi)) {
-      prices.push({ display: m[1] + " " + m[2].toUpperCase(), amount: Number(m[1]), currency: "USD", period: null, evidence: clip(line) });
+    for (const m of unit.norm.matchAll(symbolRe)) {
+      if (overlaps(m.index, m.index + m[0].length)) continue;
+      const amount = parseAmount(m[2]);
+      if (!Number.isFinite(amount)) continue;
+      const period = canonicalPeriod(m[3]);
+      addPrice(m, { display: m[1] + m[2] + (period ? " " + period : ""), amount, amountHigh: null, isRange: false, currency: m[1], period });
+    }
+    for (const m of unit.norm.matchAll(symbolAfterRe)) {
+      if (overlaps(m.index, m.index + m[0].length)) continue;
+      const amount = parseAmount(m[1]);
+      if (!Number.isFinite(amount)) continue;
+      const period = canonicalPeriod(m[3]);
+      addPrice(m, { display: m[2] + m[1] + (period ? " " + period : ""), amount, amountHigh: null, isRange: false, currency: m[2], period });
+    }
+    for (const m of unit.norm.matchAll(codeBeforeRe)) {
+      if (overlaps(m.index, m.index + m[0].length)) continue;
+      const amount = parseAmount(m[2]);
+      if (!Number.isFinite(amount)) continue;
+      const period = canonicalPeriod(m[3]);
+      addPrice(m, { display: m[1].toUpperCase() + " " + m[2] + (period ? " " + period : ""), amount, amountHigh: null, isRange: false, currency: codeSymbol[m[1].toUpperCase()], period });
+    }
+    for (const m of unit.norm.matchAll(codeAfterRe)) {
+      if (overlaps(m.index, m.index + m[0].length)) continue;
+      const amount = parseAmount(m[1]);
+      if (!Number.isFinite(amount)) continue;
+      const period = canonicalPeriod(m[3]);
+      addPrice(m, { display: m[1] + " " + m[2].toUpperCase() + (period ? " " + period : ""), amount, amountHigh: null, isRange: false, currency: codeSymbol[m[2].toUpperCase()], period });
     }
   }
-  const pricesFound = uniqBy(prices, p => p.display.toLowerCase());
+  priceOccurrences.sort((a, b) => a.entry.span.start - b.entry.span.start);
+  const pricesFound = groupOccurrences(priceOccurrences,
+    p => [p.entry.currency, p.entry.amount, p.entry.amountHigh, p.entry.period].join("|"));
   const freeFound = /\bfree\b/i.test(text);
 
   // Promise and headline lines: outcome language, early position helps.
+  // Navigation and footer junk never counts as a promise.
   const outcomeRe = /\b(save|grow|sell|book|get|turn|stop|without|more|faster|increase|cut|launch|find|win|ship|automate|convert|double|build|write|send|fill|close)\b/i;
   const ctaOnlyRe = /^(buy|checkout|start|get started|sign up|add to cart|subscribe|order|book a|try|join)\b/i;
-  const promiseLines = [];
-  units.forEach((line, i) => {
+  const promiseOccurrences = [];
+  units.forEach((unit, i) => {
+    const line = unit.norm;
+    if (unit.junk) return;
     if (line.length < 14 || line.length > 120) return;
     if (ctaOnlyRe.test(line) && line.length < 45) return;
     if (/^[$£€₦]?\d/.test(line)) return;
@@ -289,30 +495,74 @@ export function parseRivalText(input, { urlLabel = "" } = {}) {
     if (/\byou(r)?\b/i.test(line)) points += 1;
     if (/\d/.test(line)) points += 1;
     if (i < 3 && line.length >= 20) points += 2;
-    if (points >= 3) promiseLines.push({ text: clip(line), points });
+    if (points >= 3) {
+      promiseOccurrences.push({
+        entry: { text: clip(line), evidence: clip(line), points, span: unit.span, evidenceSpan: unit.span, firstIndex: i },
+        occurrence: { span: unit.span, evidenceSpan: unit.span, evidence: clip(line) },
+      });
+    }
   });
-  const promises = uniqBy(promiseLines.sort((a, b) => b.points - a.points), p => p.text.toLowerCase()).slice(0, 4);
+  const promises = groupOccurrences(promiseOccurrences, p => p.entry.text.toLowerCase())
+    .sort((a, b) => b.points - a.points || a.firstIndex - b.firstIndex).slice(0, 4);
 
-  // Proof signals by type, each with its quoted line.
+  // Proof signals by type, each with its quoted line and exact span.
   const proofRules = [
-    ["reviews", "Reviews or rating", /\b(reviews?|testimonials?|rated|rating|stars?|★)\b/i],
+    ["reviews", "Reviews or rating", /\b(reviews?|testimonials?|rated|rating|stars?)\b|★+|⭐+/i],
     ["numbers", "Customer or result numbers", /\b\d[\d,]*\+?\s*(customers|users|stores|founders|teams|orders|sales|clients|businesses|reviews)\b|\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?x\b|\b\d\.\d\s*(?:\/\s*5|stars?)\b/i],
     ["guarantee", "Guarantee or refund", /\b(guarantee|money[- ]back|refund|risk[- ]free)\b/i],
     ["logos", "Logos or featured proof", /\b(trusted by|featured in|as seen|customers include|used by teams at)\b/i],
     ["case", "Case study or named result", /\b(case study|increased .{0,30} by|results? for|before and after)\b/i],
   ];
-  const proofSignals = [];
-  for (const [type, label2, re] of proofRules) {
-    for (const line of units) if (re.test(line)) proofSignals.push({ type, label: label2, evidence: clip(line) });
+  const proofOccurrences = [];
+  for (const [type, proofLabel, re] of proofRules) {
+    for (const unit of units) {
+      if (unit.junk) continue;
+      const m = unit.norm.match(re);
+      if (!m) continue;
+      const matchSpan = spanFromNorm(raw, unit, m.index, m.index + m[0].length);
+      proofOccurrences.push({
+        entry: { type, label: proofLabel, evidence: unit.evidence, span: unit.span, evidenceSpan: unit.span, matchSpan },
+        occurrence: { span: unit.span, evidenceSpan: unit.span, matchSpan, evidence: unit.evidence },
+      });
+    }
   }
-  const proof = uniqBy(proofSignals, p => p.type + "|" + p.evidence.toLowerCase()).slice(0, 10);
+  const proof = groupOccurrences(proofOccurrences, p => p.entry.type + "|" + p.entry.evidence.toLowerCase()).slice(0, 10);
   const proofTypes = [...new Set(proof.map(p => p.type))];
 
-  const urgencyRe = /\b(limited|ends? (today|tonight|friday|monday|soon)|only \d+ (left|spots|seats)|spots? left|deadline|hurry|last chance|sale ends|offer ends|this week only|while stocks last|closing soon)\b/i;
-  const urgency = uniqBy(units.filter(l => urgencyRe.test(l)).map(l => ({ evidence: clip(l) })), u => u.evidence.toLowerCase()).slice(0, 5);
+  // A guarantee that the same page takes back is flagged, not trusted.
+  const contradictionRe = /\b(no refunds?|all sales (are )?final|non[- ]refundable|no guarantee|guarantee (does not|doesn['’]t|do not) apply|refunds? (are )?not (offered|available|given))\b/i;
+  const contradictionOccurrences = [];
+  for (const unit of units) {
+    const m = unit.norm.match(contradictionRe);
+    if (!m) continue;
+    const matchSpan = spanFromNorm(raw, unit, m.index, m.index + m[0].length);
+    contradictionOccurrences.push({
+      entry: { type: "guarantee", label: "Guarantee taken back in the same text", evidence: unit.evidence, span: unit.span, evidenceSpan: unit.span, matchSpan,
+        detail: "The pasted text also says refunds or the guarantee do not apply, so the guarantee proof is contradicted." },
+      occurrence: { span: unit.span, evidenceSpan: unit.span, matchSpan, evidence: unit.evidence },
+    });
+  }
+  const contradictions = groupOccurrences(contradictionOccurrences, c => c.entry.evidence.toLowerCase());
+  const guaranteeContradicted = contradictions.length > 0 && proofTypes.includes("guarantee");
 
-  const ctaRe = /\b(buy now|checkout|add to cart|start (free|now|your)|get started|sign up|subscribe|order now|book a (demo|call)|try (it )?free|join now|claim|pay now|start trial)\b/i;
-  const ctas = uniqBy(units.filter(l => ctaRe.test(l)).map(l => ({ evidence: clip(l) })), c => c.evidence.toLowerCase()).slice(0, 6);
+  const signalOccurrences = (re) => {
+    const found = [];
+    for (const unit of units) {
+      if (unit.junk) continue;
+      const m = unit.norm.match(re);
+      if (!m) continue;
+      const matchSpan = spanFromNorm(raw, unit, m.index, m.index + m[0].length);
+      found.push({
+        entry: { evidence: unit.evidence, span: unit.span, evidenceSpan: unit.span, matchSpan },
+        occurrence: { span: unit.span, evidenceSpan: unit.span, matchSpan, evidence: unit.evidence },
+      });
+    }
+    return groupOccurrences(found, s => s.entry.evidence.toLowerCase());
+  };
+  const urgencyRe = /\b(limited|ends? (today|tonight|friday|monday|soon)|only \d+ (left|spots|seats)|spots? left|deadline|hurry|last chance|sale ends|offer ends|this week only|today only|flash sale|while stocks last|closing soon)\b/i;
+  const urgency = signalOccurrences(urgencyRe).slice(0, 5);
+  const ctaRe = /\b(buy now|checkout|add to cart|start (free|now|your)|start (your )?(free )?trial|get started|sign up|subscribe|order now|book a (demo|call)|try (it )?free|join now|claim|pay now|start trial)\b/i;
+  const ctas = signalOccurrences(ctaRe).slice(0, 6);
   const checkoutWords = /\b(checkout|cart|pay|payment|card required|no card)\b/i.test(text);
 
   const gapDefs = [
@@ -325,39 +575,75 @@ export function parseRivalText(input, { urlLabel = "" } = {}) {
     ["urgency", "No dated reason to act now", urgency.length === 0, "No deadline, limit or closing date in the text."],
     ["cta", "No clear call to action", ctas.length === 0, "No buy, start, book or checkout line was pasted."],
   ];
-  const gaps = gapDefs.filter(g => g[2]).map(([id, label3, , detail]) => ({ id, label: label3, detail }));
+  const gaps = gapDefs.filter(g => g[2]).map(([id, gapLabel, , detail]) => ({ id, label: gapLabel, detail, span: null }));
 
   const ev = (list, pick) => list.length ? '"' + pick(list[0]) + '"' : NOT_FOUND;
+  const rowSpans = (list) => ({
+    span: list.length ? list[0].span : null,
+    spans: list.map(item => item.span),
+    evidenceSpan: list.length ? (list[0].evidenceSpan || list[0].span) : null,
+  });
   const hasNumberPromise = promises.some(p => /\d/.test(p.text));
+  const repeatCount = pricesFound.reduce((a, p) => a + p.occurrenceCount, 0);
   const rows = [
-    { id: "promise", label: "Promise clarity",
+    { id: "promise", label: "Promise clarity", ...rowSpans(promises),
       score: promises.length ? clampScore(30 + Math.min(2, promises.length - 1) * 12 + (hasNumberPromise ? 10 : 0) + (promises.some(p => /\byou(r)?\b/i.test(p.text)) ? 12 : 0) + (promises[0].text.length >= 25 && promises[0].text.length <= 85 ? 10 : 0)) : 0,
       evidence: ev(promises, p => p.text),
       note: promises.length + " promise line(s) found. Score rises with count, a number, you language and headline length." },
-    { id: "price", label: "Price visibility",
+    { id: "price", label: "Price visibility", ...rowSpans(pricesFound),
       score: pricesFound.length ? clampScore(35 + Math.min(3, pricesFound.length - 1) * 12 + (pricesFound.some(p => p.period) ? 15 : 0) + (new Set(pricesFound.map(p => p.amount)).size > 1 ? 8 : 0) + (freeFound ? 5 : 0)) : 0,
       evidence: ev(pricesFound, p => p.evidence),
-      note: pricesFound.length + " distinct price(s) found" + (pricesFound.length ? ": " + pricesFound.map(p => p.display).join(", ") + "." : ".") },
-    { id: "trust", label: "Trust proof",
-      score: clampScore((proofTypes.includes("reviews") ? 26 : 0) + (proofTypes.includes("numbers") ? 22 : 0) + (proofTypes.includes("guarantee") ? 20 : 0) + (proofTypes.includes("logos") ? 18 : 0) + (proofTypes.includes("case") ? 14 : 0)),
+      note: pricesFound.length + " distinct price(s) found" + (pricesFound.length ? ": " + pricesFound.map(p => p.display).join(", ") + "." : ".") +
+        (repeatCount > pricesFound.length ? " Repeated prices counted once, with every occurrence span kept." : "") },
+    { id: "trust", label: "Trust proof", ...rowSpans(proof),
+      score: clampScore((proofTypes.includes("reviews") ? 26 : 0) + (proofTypes.includes("numbers") ? 22 : 0) + (proofTypes.includes("guarantee") ? 20 : 0) + (proofTypes.includes("logos") ? 18 : 0) + (proofTypes.includes("case") ? 14 : 0) - (guaranteeContradicted ? 10 : 0)),
       evidence: ev(proof, p => p.evidence),
-      note: proofTypes.length + " of 5 proof types found" + (proofTypes.length ? ": " + proofTypes.join(", ") + "." : ".") },
-    { id: "urgency", label: "Offer urgency",
+      note: proofTypes.length + " of 5 proof types found" + (proofTypes.length ? ": " + proofTypes.join(", ") + "." : ".") +
+        (guaranteeContradicted ? " Contradiction flagged: the guarantee is taken back elsewhere in the pasted text, so 10 points come off." : "") },
+    { id: "urgency", label: "Offer urgency", ...rowSpans(urgency),
       score: urgency.length ? clampScore(42 + Math.min(2, urgency.length - 1) * 14 + (urgency.some(u => /\d|friday|monday|today|tonight|deadline/i.test(u.evidence)) ? 16 : 0)) : 0,
       evidence: ev(urgency, u => u.evidence),
       note: urgency.length + " urgency line(s) found. A specific date or remaining count scores higher." },
-    { id: "checkout", label: "Checkout path in text",
+    { id: "checkout", label: "Checkout path in text", ...rowSpans(ctas),
       score: ctas.length ? clampScore(35 + Math.min(3, ctas.length - 1) * 12 + (checkoutWords ? 15 : 0) + (/free trial|no card/i.test(text) ? 10 : 0)) : 0,
       evidence: ev(ctas, c => c.evidence),
       note: ctas.length + " call to action line(s) found. Pasted text cannot judge mobile layout, so this scores words only." },
   ];
   const total = meanScore(rows);
   const ok = wordCount >= 8;
+
+  // Flat span list for the source view. Every occurrence is included, so
+  // a repeated line is highlighted at each place it actually appears.
+  const evidenceSpans = [];
+  const addSpans = (kind, items, labelOf) => {
+    for (const item of items) {
+      for (const occ of item.occurrences) {
+        evidenceSpans.push({ kind, label: labelOf(item), start: occ.span.start, end: occ.span.end, quote: occ.span.quote });
+      }
+    }
+  };
+  addSpans("price", pricesFound, p => "Price " + p.display);
+  addSpans("promise", promises, p => "Promise");
+  addSpans("proof", proof, p => p.label);
+  addSpans("urgency", urgency, () => "Urgency");
+  addSpans("cta", ctas, () => "Call to action");
+  addSpans("contradiction", contradictions, () => "Contradiction");
+  const seenSpan = new Set();
+  const flatSpans = evidenceSpans.filter(s => {
+    const k = s.kind + "|" + s.start + "|" + s.end;
+    if (seenSpan.has(k)) return false;
+    seenSpan.add(k);
+    return true;
+  }).sort((a, b) => a.start - b.start || a.end - b.end);
+
+  for (const unit of units) { delete unit._norm; }
   return {
-    ok, label, wordCount, lineCount: lines.length, truncated,
-    message: ok ? "Parsed " + wordCount + " words from the pasted text. Scores come only from evidence quoted below."
+    ok, label, wordCount, lineCount, truncated,
+    message: ok ? "Parsed " + wordCount + " words from the pasted text. Scores come only from evidence quoted below, each with its character span in your text."
       : "Paste more of the rival page first. At least a headline, a price line and a call to action give the parser something real to score.",
-    prices: pricesFound, freeFound, promises, proof, proofTypes, urgency, ctas, gaps, rows, total,
+    prices: pricesFound, freeFound, promises, proof, proofTypes, urgency, ctas,
+    contradictions, gaps, rows, total,
+    sourceText: raw, evidenceSpans: flatSpans,
     verdict: !ok ? "Not enough pasted text to judge this rival."
       : total >= 70 ? "Strong page in the pasted text. Win on a narrower buyer, a dated proof point, or a lower risk first step."
       : total >= 45 ? "Beat them on the gaps below. Put the missing price, proof or guarantee where a buyer sees it first."
@@ -367,6 +653,210 @@ export function parseRivalText(input, { urlLabel = "" } = {}) {
   };
 }
 export const evidenceReceipt = parseRivalText;
+
+// Source view with evidence highlighted. The pasted text is escaped
+// segment by segment, so markup in the paste can never become markup on
+// the page. Overlapping spans (a price inside a proof line) are split at
+// every boundary and each covered segment is wrapped in a mark element.
+export function highlightedSourceHtml(source, entries) {
+  const text = String(source || "");
+  const valid = (Array.isArray(entries) ? entries : [])
+    .filter(s => s && Number.isInteger(s.start) && Number.isInteger(s.end) &&
+      s.start >= 0 && s.end > s.start && s.end <= text.length &&
+      (s.quote === undefined || text.slice(s.start, s.end) === s.quote));
+  if (!valid.length) return escHtml(text);
+  const priority = { price: 6, contradiction: 5, cta: 4, urgency: 3, proof: 2, promise: 1 };
+  const points = [...new Set([0, text.length, ...valid.flatMap(s => [s.start, s.end])])].sort((a, b) => a - b);
+  let html = "";
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const s = points[i], e = points[i + 1];
+    if (e <= s) continue;
+    const covering = valid.filter(v => v.start <= s && v.end >= e)
+      .sort((a, b) => (priority[b.kind] || 0) - (priority[a.kind] || 0));
+    const segment = escHtml(text.slice(s, e));
+    if (!covering.length) { html += segment; continue; }
+    const kind = covering[0].kind || "evidence";
+    const title = [...new Set(covering.map(v => v.label || v.kind || "evidence"))].join("; ");
+    html += '<mark class="hl hl-' + escHtml(kind) + '" title="' + escHtml(title) +
+      " chars " + covering[0].start + " to " + covering[0].end + '">' + segment + "</mark>";
+  }
+  return html;
+}
+
+function allResultSpans(r) {
+  const spans = [];
+  for (const list of [r.prices, r.promises, r.proof, r.urgency, r.ctas, r.contradictions]) {
+    for (const item of list || []) {
+      spans.push(item.span, item.evidenceSpan, item.matchSpan);
+      for (const occ of item.occurrences || []) spans.push(occ.span, occ.evidenceSpan, occ.matchSpan);
+    }
+  }
+  for (const row of r.rows || []) spans.push(row.span, row.evidenceSpan, ...(row.spans || []));
+  for (const s of r.evidenceSpans || []) spans.push(s);
+  return spans.filter(Boolean);
+}
+
+// Messy input test set. Labelled fixtures with real expectations, run
+// through the same parser the page uses. The page renders the counts
+// from runMessyFixtures() at load, so the numbers are computed live and
+// a failing fixture would show as failing, never as a hard coded pass.
+export const MESSY_FIXTURES = [
+  {
+    id: "all-caps", label: "ALL CAPS page",
+    text: "GROW YOUR STORE WITHOUT HIRING A MARKETER\nSTARTER $49/MONTH. GROWTH $99/MONTH.\nRATED 4.8 FROM 612 REVIEWS BY 2,300 STORES.\nLIMITED OFFER ENDS FRIDAY. ONLY 12 SPOTS LEFT.\nSTART FREE TRIAL. NO CARD REQUIRED.",
+    check: (r) => [
+      ["promise found in caps", r.promises.length >= 1],
+      ["both caps prices found", r.prices.map(p => p.display).join(",") === "$49 /month,$99 /month"],
+      ["reviews proof found", r.proofTypes.includes("reviews")],
+      ["urgency found", r.urgency.length >= 1],
+      ["call to action found", r.ctas.length >= 1],
+    ],
+  },
+  {
+    id: "emoji", label: "Emoji around every line",
+    text: "🚀 Grow your store without hiring a marketer 🔥\n💸 Starter $49/month ✨\n⭐ Rated 4.8 from 612 reviews\n👉 Start free trial today 🎉",
+    check: (r) => [
+      ["promise found past the emoji", r.promises.some(p => p.text.includes("Grow your store"))],
+      ["price found past the emoji", r.prices.some(p => p.display === "$49 /month")],
+      ["proof found", r.proofTypes.includes("reviews")],
+      ["call to action found", r.ctas.length >= 1],
+    ],
+  },
+  {
+    id: "html-injection", label: "HTML and script injection attempt",
+    text: "<script>alert('x')</script> Grow your sales fast today.\n<img src=x onerror=alert(1)> Starter $10/month. Buy now and checkout.",
+    check: (r) => {
+      const html = highlightedSourceHtml(r.sourceText, r.evidenceSpans);
+      return [
+        ["price still parsed as text", r.prices.some(p => p.display === "$10 /month")],
+        ["call to action still parsed", r.ctas.length >= 1],
+        ["script tag escaped in source view", html.includes("&lt;script&gt;") && !html.includes("<script>alert")],
+        ["img tag escaped in source view", html.includes("&lt;img") && !html.includes("<img src=x")],
+      ];
+    },
+  },
+  {
+    id: "duplicate-prices", label: "Duplicate prices and repeated lines",
+    text: "Grow your store without hiring a marketer.\n$49/month\n$49/month\nStarter $49/month\nGrowth $99/month\nStart free trial today.",
+    check: (r) => {
+      const starter = r.prices.find(p => p.display === "$49 /month");
+      const starts = starter ? starter.occurrences.map(o => o.span.start) : [];
+      return [
+        ["duplicates counted once", r.prices.length === 2],
+        ["three occurrences kept", Boolean(starter) && starter.occurrenceCount === 3],
+        ["occurrence spans are distinct places", new Set(starts).size === 3 && starts.every((s, i) => i === 0 || s > starts[i - 1])],
+      ];
+    },
+  },
+  {
+    id: "currencies", label: "Naira, pound and euro prices",
+    text: "Grow your store without hiring a marketer.\nStarter ₦5,000/month. Growth £20/month. Scale €30/month.\nRated 4.8 from 612 reviews.\nStart free trial today.",
+    check: (r) => [
+      ["three prices found", r.prices.length === 3],
+      ["currencies kept", ["₦", "£", "€"].every(c => r.prices.some(p => p.currency === c))],
+      ["naira amount read as 5000", r.prices.some(p => p.currency === "₦" && p.amount === 5000)],
+    ],
+  },
+  {
+    id: "price-ranges", label: "Price ranges",
+    text: "Grow your store without hiring a marketer.\nPlans $49-$99/month or ₦5,000 \u2013 ₦10,000 once.\nRated 4.8 from 612 reviews.\nStart free trial today.",
+    check: (r) => [
+      ["two ranged prices, not four prices", r.prices.length === 2 && r.prices.every(p => p.isRange)],
+      ["dollar range low and high", r.prices.some(p => p.amount === 49 && p.amountHigh === 99 && p.period === "/month")],
+      ["naira range low and high", r.prices.some(p => p.amount === 5000 && p.amountHigh === 10000 && p.period === "once")],
+      ["range span covers the whole range", r.prices.every(p => p.span.quote.includes("-") || p.span.quote.includes("\u2013"))],
+    ],
+  },
+  {
+    id: "no-space-prices", label: "No-space prices",
+    text: "Grow your store today without ads.\nStarter$49/month Growth£20permonth Scale€30once Team49USD\nStart free trial today.",
+    check: (r) => [
+      ["four stuck together prices found", r.prices.length === 4],
+      ["periods read without spaces", r.prices.filter(p => p.period === "/month").length === 2 && r.prices.some(p => p.period === "once")],
+      ["code price read", r.prices.some(p => p.display === "49 USD")],
+    ],
+  },
+  {
+    id: "nav-footer-junk", label: "Navigation and footer junk",
+    text: "Home | Pricing | Features | Login | Sign up\nGrow your store without hiring a marketer.\nStarter $49/month.\nStart free trial today.\n© 2026 Rival Co. All rights reserved. Privacy Policy | Terms of Service | Cookie Policy",
+    check: (r) => [
+      ["real promise kept", r.promises.some(p => p.text.includes("Grow your store"))],
+      ["real price kept", r.prices.some(p => p.display === "$49 /month")],
+      ["nav sign up not counted as the call to action", r.ctas.length === 1 && /Start free trial/.test(r.ctas[0].evidence)],
+      ["footer makes no proof", r.proof.length === 0],
+    ],
+  },
+  {
+    id: "contradictory-guarantee", label: "Contradictory guarantee",
+    text: "Grow your sales without ads today.\n$39/month. 30 day money back guarantee.\nNo refunds. All sales final.\nStart free trial today.",
+    check: (r) => [
+      ["guarantee proof seen", r.proofTypes.includes("guarantee")],
+      ["contradiction flagged with a span", r.contradictions.length === 1 && verifySpan(r.sourceText, r.contradictions[0].span)],
+      ["trust row note names the contradiction", /[Cc]ontradiction/.test(r.rows.find(x => x.id === "trust").note)],
+    ],
+  },
+  {
+    id: "very-long-line", label: "Very long single line",
+    text: "careful notes about pricing and proof for small shops, ".repeat(14) +
+      "starter $59/month, rated 4.9 from 800 reviews, start free trial today.",
+    check: (r) => [
+      ["price found at the end of the long line", r.prices.some(p => p.display === "$59 /month")],
+      ["proof found in the long line", r.proof.length >= 1],
+      ["call to action found in the long line", r.ctas.length >= 1],
+      ["evidence stays clipped for display", [...r.proof, ...r.ctas].every(x => x.evidence.length <= 143)],
+    ],
+  },
+  {
+    id: "unicode", label: "Unicode accents and CJK text",
+    text: "Café owners in Zürich grow sales without extra staff.\nCafe\u0301 plan ₦12,500/month for 東京の店舗 teams.\n★★★★★ rated 4.9 from 300 reviews.\nStart free trial today.",
+    check: (r) => [
+      ["promise found with accents", r.promises.length >= 1],
+      ["naira price found beside CJK text", r.prices.some(p => p.currency === "₦" && p.amount === 12500)],
+      ["star rating proof found", r.proofTypes.includes("reviews")],
+    ],
+  },
+  {
+    id: "messy-whitespace-crlf", label: "Tabs, double spaces, CRLF, repeated line",
+    text: "  Grow   your\tstore without hiring a marketer  \r\n\r\nStarter\t$49 / month\r\nRated   4.8 from 612 reviews\r\nStart   free   trial\r\nGrow   your\tstore without hiring a marketer\r\n",
+    check: (r) => {
+      const promise = r.promises.find(p => p.text.includes("Grow your store"));
+      return [
+        ["price period read across spaces", r.prices.some(p => p.display === "$49 /month")],
+        ["proof read across double spaces", r.proofTypes.includes("reviews")],
+        ["call to action read across double spaces", r.ctas.length >= 1],
+        ["repeated promise line has two occurrence spans", Boolean(promise) && promise.occurrenceCount === 2 &&
+          promise.occurrences[0].span.start !== promise.occurrences[1].span.start],
+        ["span quote keeps the messy tabs", Boolean(promise) && promise.span.quote.includes("\t")],
+      ];
+    },
+  },
+];
+
+export function runMessyFixtures() {
+  const fixtures = MESSY_FIXTURES.map(fixture => {
+    const r = parseRivalText(fixture.text);
+    const spans = allResultSpans(r);
+    const checks = [
+      { label: "every span slices back to its quote", pass: spans.length > 0 && spans.every(s => verifySpan(fixture.text, s)) },
+      { label: "each score row span matches its evidence", pass: r.rows.every(row =>
+        row.evidence === NOT_FOUND ? row.span === null : verifySpan(fixture.text, row.span)) },
+      ...fixture.check(r).map(([label, pass]) => ({ label, pass: Boolean(pass) })),
+    ];
+    return {
+      id: fixture.id, label: fixture.label, checks,
+      passedChecks: checks.filter(c => c.pass).length,
+      totalChecks: checks.length,
+      pass: checks.every(c => c.pass),
+    };
+  });
+  return {
+    fixtures,
+    passed: fixtures.filter(f => f.pass).length,
+    total: fixtures.length,
+    passedChecks: fixtures.reduce((a, f) => a + f.passedChecks, 0),
+    totalChecks: fixtures.reduce((a, f) => a + f.totalChecks, 0),
+  };
+}
 
 export function counterOffersFromEvidence({ gaps = [], prices = [], proofTypes = [], total = 0 } = {}) {
   const byGap = {

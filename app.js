@@ -1,4 +1,4 @@
-import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND } from "./core.js";
+import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND, highlightedSourceHtml, runMessyFixtures } from "./core.js";
 const $ = (s) => document.querySelector(s);
 let current = { host: "example-rival.com", cat: "saas" };
 let choice = null;
@@ -214,6 +214,17 @@ function evidenceList(title, items, render) {
     : "<p class=\"notFound\">" + NOT_FOUND + "</p>";
   return "<div class=\"evBox\"><h4>" + esc(title) + " <span>" + items.length + "</span></h4>" + body + "</div>";
 }
+// Exact character range of an evidence span in the pasted text. The
+// quote at those offsets is the span quote, repeats included.
+function spanRange(item) {
+  if (!item || !item.span) return "";
+  let out = " <span class=\"spanRange\">chars " + item.span.start + " to " + item.span.end + "</span>";
+  if (item.occurrenceCount > 1) {
+    out += " <span class=\"spanRange\">seen " + item.occurrenceCount + " times at chars " +
+      item.occurrences.map(o => o.span.start + " to " + o.span.end).join(", ") + "</span>";
+  }
+  return out;
+}
 function renderPaste() {
   const r = parseRivalText($("#pasteText").value, { urlLabel: $("#pasteLabel").value });
   $("#pasteMsg").textContent = r.message;
@@ -221,7 +232,7 @@ function renderPaste() {
     const score = clampScore(x.score);
     return `<div class="rRow"><div class="rRowTop"><span>${esc(x.label)}</span><span>${score} / 100</span></div>` +
       `<div class="bar" role="meter" aria-label="${esc(x.label)} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"><i style="width:${barWidthPercent(score)}%"></i></div>` +
-      `<p class="evidence">Evidence: ${esc(x.evidence)}</p><p>${esc(x.note)}</p></div>`;
+      `<p class="evidence">Evidence: ${esc(x.evidence)}${spanRange(x)}</p><p>${esc(x.note)}</p></div>`;
   }).join("");
   $("#pasteResult").innerHTML =
     `<div class="receipt evidenceReceipt"><div class="rHead"><span>EVIDENCE RECEIPT</span><strong>${esc(r.label)}</strong>` +
@@ -229,13 +240,18 @@ function renderPaste() {
     `<div class="evScore"><span>Rival strength from pasted text</span><strong>${clampScore(r.total)}</strong><small>/ 100</small><p>${esc(r.verdict)}</p></div>` +
     `<p class="meanLine">Rival strength is the arithmetic mean: ${esc(meanEquation(r.rows))}</p>` + rows +
     `<div class="evGrid">` +
-    evidenceList("Prices found", r.prices, x => "<b>" + esc(x.display) + "</b> in \"" + esc(x.evidence) + "\"") +
-    evidenceList("Promise lines", r.promises, x => "\"" + esc(x.text) + "\"") +
-    evidenceList("Proof signals", r.proof, x => "<b>" + esc(x.label) + ":</b> \"" + esc(x.evidence) + "\"") +
-    evidenceList("Urgency signals", r.urgency, x => "\"" + esc(x.evidence) + "\"") +
-    evidenceList("Call to action signals", r.ctas, x => "\"" + esc(x.evidence) + "\"") +
+    evidenceList("Prices found", r.prices, x => "<b>" + esc(x.display) + "</b> in \"" + esc(x.evidence) + "\"" + spanRange(x)) +
+    evidenceList("Promise lines", r.promises, x => "\"" + esc(x.text) + "\"" + spanRange(x)) +
+    evidenceList("Proof signals", r.proof, x => "<b>" + esc(x.label) + ":</b> \"" + esc(x.evidence) + "\"" + spanRange(x)) +
+    evidenceList("Urgency signals", r.urgency, x => "\"" + esc(x.evidence) + "\"" + spanRange(x)) +
+    evidenceList("Call to action signals", r.ctas, x => "\"" + esc(x.evidence) + "\"" + spanRange(x)) +
+    evidenceList("Contradictions", r.contradictions, x => "<b>" + esc(x.label) + ":</b> \"" + esc(x.evidence) + "\"" + spanRange(x)) +
     evidenceList("Missing proof gaps", r.gaps, x => "<b>" + esc(x.label) + ".</b> " + esc(x.detail)) +
-    `</div><div class="fSection"><h3>Three counter offers from the gaps</h3><ol>` +
+    `</div><div class="sourceView"><h3>Your pasted text, evidence highlighted</h3>` +
+    `<p>Each highlight is an exact character span in the text you pasted. Hover or tap a highlight for its kind and range. The pasted text is shown escaped, so markup in a paste stays plain text here.</p>` +
+    `<div class="hlLegend"><span class="hl hl-price">price</span><span class="hl hl-promise">promise</span><span class="hl hl-proof">proof</span><span class="hl hl-urgency">urgency</span><span class="hl hl-cta">call to action</span><span class="hl hl-contradiction">contradiction</span></div>` +
+    `<pre class="sourceText">${highlightedSourceHtml(r.sourceText, r.evidenceSpans)}</pre></div>` +
+    `<div class="fSection"><h3>Three counter offers from the gaps</h3><ol>` +
     r.counterOffers.map(o => `<li><b>${esc(o.title)}.</b> ${esc(o.offer)} <span class="basedOn">Based on: ${esc(o.basedOn)}.</span></li>`).join("") +
     `</ol></div><div class="barcode" aria-hidden="true"></div><small>Evidence quoted from your pasted text. Nothing was fetched or sent.</small></div>`;
 }
@@ -244,6 +260,29 @@ renderPaste();
 $("#pasteForm").addEventListener("submit", (e) => { e.preventDefault(); renderPaste(); $("#pasteResult").scrollIntoView({ behavior: "smooth", block: "start" }); });
 $("#pasteSample").addEventListener("click", () => { $("#pasteText").value = SAMPLE_RIVAL_TEXT; $("#pasteLabel").value = "sample-rival.example/pricing"; renderPaste(); });
 $("#pasteClear").addEventListener("click", () => { $("#pasteText").value = ""; renderPaste(); $("#pasteText").focus(); });
+
+// Messy input test set. The fixtures run through the same parser on
+// page load and the counts below are computed from that run. Nothing
+// here is a hard coded pass, so a parser regression would show as a
+// failing fixture on this page.
+function renderMessy() {
+  const host = $("#messyResult");
+  if (!host) return;
+  const run = runMessyFixtures();
+  const rows = run.fixtures.map(f => {
+    const failed = f.checks.filter(c => !c.pass);
+    return `<li class="messyRow ${f.pass ? "isPass" : "isFail"}">` +
+      `<span class="messyBadge">${f.pass ? "PASS" : "FAIL"}</span>` +
+      `<span class="messyLabel">${esc(f.label)}</span>` +
+      `<span class="messyChecks">${f.passedChecks} of ${f.totalChecks} checks</span>` +
+      (failed.length ? `<span class="messyFailed">Failed: ${failed.map(c => esc(c.label)).join("; ")}</span>` : "") +
+      `</li>`;
+  }).join("");
+  host.innerHTML =
+    `<p class="messySummary">${run.passed} of ${run.total} fixtures pass, ${run.passedChecks} of ${run.totalChecks} checks pass. Counted live in your browser just now.</p>` +
+    `<ul class="messyList">${rows}</ul>`;
+}
+renderMessy();
 
 /* quick-actions-beautify: active state follows tap and scroll position */
 (function () {
