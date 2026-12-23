@@ -1,0 +1,13 @@
+/* RivalReceipt: Brex speed and control mechanism (see FINTECH-DESIGN-LIBRARY.md) */
+
+/* Fintech design library layer. Mechanism only, no copied layout, art, text or branding. */
+:root{--ft-a:#111827;--ft-b:#facc15;--ft-wash:linear-gradient(115deg,rgba(250,204,21,.18),transparent 55%);}
+body{position:relative}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:var(--ft-wash);opacity:.9}
+body>*{position:relative;z-index:1}
+h1{font-weight:850}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ft-b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){[class*=card]{transform:none!important;transition:none!important}}
+/* Brex mechanism: speed and control split, device card, pill action. Identity colours kept, no orange copy. */
+[class*=card]{box-shadow:18px 22px 44px rgba(17,24,39,.20)}
+button,[class*=cta]{border-radius:999px}
