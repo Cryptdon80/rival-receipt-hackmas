@@ -35,3 +35,6 @@ Rival redesign rent-a-bot style pinned cream cards.
 - Proof in screenshots/rival-marquee-desktop.png, screenshots/rival-marquee-mobile.png and screenshots/rival-marquee-reduced-motion.png.
 - 2026-12-23 menu words only, icons removed, small arrows.
 - 2026-12-23 Rival Under the hood unlock cards, SAMPLE CHECKED stamp animation, model/runs/data cards.
+
+## Live sample refine
+- LIVE SAMPLE pulse on hero and receipt, scanning beam over photo and receipt, scan status steps, count up total and row scores with bars filling to exact percent, SAMPLE CHECKED stamp, receipt ticker marquee, pinned card pin and pinned notes. Sample and simulated labels kept everywhere. Reduced motion stops pulse, scan, ticker and count animation.

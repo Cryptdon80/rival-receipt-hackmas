@@ -82,14 +82,19 @@
 </section>
 
 <section id="receipt" class="receiptWrap" aria-live="polite">
-<div class="receipt" id="receiptCard">
-<div class="rHead"><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Free sample. Simulated demo scores. Not live Context.dev data.</small></div>
+<div class="receipt pinnedCard" id="receiptCard">
+<span class="cardPin" aria-hidden="true"></span>
+<div class="scanBeam" aria-hidden="true"></div>
+<div class="rHead"><span class="liveTag receiptLive"><i></i>LIVE SAMPLE</span><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Free sample. Simulated demo scores. Not live Context.dev data.</small></div>
 <div class="score"><img class="rivalThumb" src="assets/rival-storefront.jpg" alt="Sample rival storefront preview" loading="lazy"><div><span>Rival strength</span><strong id="rTotal">0</strong><small>/ 100</small></div>
 <p id="rVerdict"></p></div>
 <div class="barScale"><div class="scaleTicks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
 <p class="scaleNote">Bar scale 0 to 100. Fill length equals the score as a percent of the full track, so 50 fills half.</p>
 <p class="meanLine" id="rMean"></p></div>
+<p class="scanStatus" id="scanStatus" aria-live="polite"><span class="scanDot" aria-hidden="true"></span><span id="scanText">Scanning sample pages</span><span class="scanStamp stamp" id="receiptStamp">SAMPLE CHECKED</span></p>
+<div class="receiptTicker" aria-hidden="true"><div class="tickerTrack"><span>price found</span><span>proof gap flagged</span><span>promise checked</span><span>counter offers ready</span><span>sample data only</span><span>price found</span><span>proof gap flagged</span><span>promise checked</span><span>counter offers ready</span><span>sample data only</span></div></div>
 <div id="rRows"></div>
+<div class="pinnedNotes" aria-label="Sample receipt notes"><span class="note n1">price lined up</span><span class="note n2">proof missing here</span><span class="note n3">counter ready</span></div>
 <div class="rFoot"><h3>Full receipt is gated</h3>
 <p>The free sample ends here: five scores and the verdict. The full receipt adds exact prices found, proof gaps, page screenshots, a brand sheet, three counter offers, five post hooks and one outreach script.</p>
 <p class="fine" id="gateMsg">Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Checkout is not live yet, so no payment is taken here. Connecting checkout is an owner step.</p>

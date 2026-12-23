@@ -315,10 +315,41 @@ test("under the hood unlocks, stamp checks, model runs data cards, honest sample
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   assert.match(html, /id="hood"/);
   assert.equal((html.match(/class="unlock"/g) || []).length, 3);
-  assert.equal((html.match(/SAMPLE CHECKED/g) || []).length, 3);
+  assert.equal((html.match(/SAMPLE CHECKED/g) || []).length, 4); // 3 hood cards plus receipt stamp
   for (const w of ["Model", "Runs on", "Your data", "Brings its own", "Uses yours"]) assert.ok(html.includes("<small>" + w + "</small>"), w);
   assert.match(html, /Not connected yet, credits not claimed/);
   assert.match(css, /@keyframes stampIn/);
   assert.match(css, /prefers-reduced-motion: reduce\)\{\.stamp\{opacity:1/);
   assert.ok(!/rent-a-bot|rentabot/i.test(html + css), "no copied branding");
+});
+
+test("live sample refine: pulse, scan, count up, stamp, ticker, pinned, honest", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+  assert.ok((html.match(/LIVE SAMPLE/g) || []).length >= 2, "hero and receipt live sample tags");
+  assert.match(html, /class="scanBeam"/);
+  assert.match(html, /id="scanStatus"/);
+  assert.match(html, /Scanning sample pages/);
+  assert.match(html, /id="receiptStamp">SAMPLE CHECKED/);
+  assert.match(html, /class="receiptTicker"/);
+  assert.match(html, /sample data only/);
+  assert.match(html, /class="pinnedNotes"/);
+  assert.match(html, /class="cardPin"/);
+  assert.match(css, /@keyframes livePulse/);
+  assert.match(css, /@keyframes receiptScan/);
+  assert.match(css, /@keyframes tickerMove/);
+  assert.match(css, /\.bar i\{transition:width/);
+  const reduced = css.split("@media (prefers-reduced-motion: reduce)").pop();
+  assert.match(reduced, /\.tickerTrack\{animation:none/);
+  assert.match(reduced, /\.scanBeam\{display:none\}|\.livePhoto:after,\.scanBeam\{display:none\}/);
+  assert.match(app, /function countTo/);
+  assert.match(app, /function animateReceipt/);
+  assert.match(app, /Scanning sample pages/);
+  assert.match(app, /Sample checked\. Simulated scores/);
+  assert.match(app, /prefers-reduced-motion: reduce/);
+  assert.match(app, /data-count/);
+  // Honest: moving pieces never claim live data.
+  assert.match(html, /Simulated demo scores\. Not live Context\.dev data/);
+  assert.ok(!/LIVE DATA|live jobs running/i.test(html));
 });

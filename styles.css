@@ -242,3 +242,43 @@ section[id],main[id]{scroll-margin-top:86px}
 @media(min-width:860px){.unlocks{grid-template-columns:repeat(3,1fr)}.hoodCards{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion: reduce){.stamp{opacity:1;transform:rotate(-4deg);animation:none}.unlock{transform:none}}
 .hood h2{color:#fdfaf2}.hood .sub{color:#cbbd97}
+
+/* Live sample refine: pulse, scanning beam, count up, stamp, ticker,
+   pinned notes. Honest sample labels stay on every moving piece. */
+.liveTag i{animation:livePulse 1.4s ease-in-out infinite;box-shadow:0 0 0 0 rgba(226,59,46,.55)}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(226,59,46,.55);transform:scale(1)}55%{box-shadow:0 0 0 7px rgba(226,59,46,0);transform:scale(1.25)}100%{box-shadow:0 0 0 0 rgba(226,59,46,0);transform:scale(1)}}
+.livePhoto:after{content:"";position:absolute;left:0;right:0;top:-18%;height:16%;background:linear-gradient(180deg,transparent,rgba(255,210,63,.55),rgba(255,255,255,.85),transparent);animation:photoScan 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes photoScan{0%{top:-18%}55%{top:102%}100%{top:102%}}
+.liveRows div{animation:rowTick 4.8s ease-in-out infinite;border-radius:8px}
+.liveRows div:nth-child(2){animation-delay:1.2s}.liveRows div:nth-child(3){animation-delay:2.4s}.liveRows div:nth-child(4){animation-delay:3.6s}
+@keyframes rowTick{0%,18%,100%{background:transparent}7%{background:#fff3cf}}
+.receipt.pinnedCard{overflow:hidden}
+.cardPin{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#e23b2e 65%);box-shadow:0 4px 8px rgba(0,0,0,.35);z-index:6}
+.receiptLive{display:flex;width:max-content;margin:12px auto 12px;background:#17130c;letter-spacing:.14em}
+.scanBeam{position:absolute;left:0;right:0;top:-12%;height:11%;z-index:5;pointer-events:none;opacity:0;background:linear-gradient(180deg,transparent,rgba(255,210,63,.45),rgba(226,59,46,.75),rgba(255,255,255,.9),transparent)}
+.receipt.scanning .scanBeam{opacity:1;animation:receiptScan 1.55s ease-in-out infinite}
+@keyframes receiptScan{0%{top:-12%}100%{top:104%}}
+.scanStatus{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0 4px;font-weight:850;font-size:.88rem;color:#4c4436}
+.scanDot{width:9px;height:9px;border-radius:50%;background:#e23b2e;animation:livePulse 1.2s ease-in-out infinite;flex:none}
+.receipt.scanDone .scanDot{background:#0a7a4a;animation:none}
+.scanStamp{margin:0 0 0 auto}
+.receiptTicker{overflow:hidden;margin:10px -24px 2px;background:#17130c;color:#ffd23f;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.tickerTrack{display:flex;width:max-content;animation:tickerMove 16s linear infinite}
+.tickerTrack span{padding:7px 16px;white-space:nowrap;font-size:.78rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.tickerTrack span:after{content:"";display:inline-block;width:7px;height:7px;margin-left:30px;border-radius:50%;background:#e23b2e;vertical-align:2px}
+@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.bar i{transition:width 1s cubic-bezier(.2,.8,.25,1)}
+.countNum{font-variant-numeric:tabular-nums}
+.pinnedNotes{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 2px}
+.pinnedNotes .note{position:relative;background:#ffd23f;color:#17130c;font-weight:900;font-size:.78rem;padding:8px 12px 8px 18px;border-radius:4px 12px 12px 12px;box-shadow:0 8px 18px rgba(0,0,0,.16)}
+.pinnedNotes .note:before{content:"";position:absolute;top:-6px;left:8px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#e23b2e 65%)}
+.pinnedNotes .n1{transform:rotate(-2deg)}.pinnedNotes .n2{transform:rotate(1.4deg);background:#f3ead9}.pinnedNotes .n3{transform:rotate(-1deg)}
+@media (prefers-reduced-motion: reduce){
+  .liveTag i,.scanDot{animation:none}
+  .livePhoto:after,.scanBeam{display:none}
+  .liveRows div{animation:none}
+  .receiptTicker{-webkit-mask-image:none;mask-image:none}
+  .tickerTrack{animation:none;flex-wrap:wrap;width:auto}
+  .bar i{transition:none}
+  .pinnedNotes .note{transform:none}
+}

@@ -6,15 +6,16 @@ let choice = null;
 function rowHtml(x) {
   const score = clampScore(x.score);
   // Fill width is the score itself as a percent of the 0 to 100 track.
-  return `<div class="rRow"><div class="rRowTop"><span>${x.label}</span><span>${score} / 100</span></div>
-     <div class="bar" role="meter" aria-label="${x.label} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}" data-score="${score}"><i style="width:${barWidthPercent(score)}%"></i></div><p>${x.note}</p></div>`;
+  return `<div class="rRow"><div class="rRowTop"><span>${x.label}</span><span><b class="countNum" data-count="${score}">0</b> / 100</span></div>
+     <div class="bar" role="meter" aria-label="${x.label} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}" data-score="${score}"><i data-w="${barWidthPercent(score)}" style="width:0%"></i></div><p>${x.note}</p></div>`;
 }
 
 // Free sample only: five scores plus the verdict. Full content is gated.
 function renderSample(host, cat) {
   const r = demoReceipt(host, cat);
   $("#rHost").textContent = r.host;
-  $("#rTotal").textContent = clampScore(r.total);
+  $("#rTotal").dataset.count = clampScore(r.total);
+  $("#rTotal").textContent = receiptSeen || reducedMotion ? clampScore(r.total) : 0;
   $("#rVerdict").textContent = r.verdict;
   $("#rMean").textContent = "Rival strength is the arithmetic mean: " + meanEquation(r.rows);
   $("#rRows").innerHTML = r.rows.map(rowHtml).join("");
@@ -31,6 +32,8 @@ function renderFull() {
   $("#fVerdict").textContent = r.verdict;
   $("#fMean").textContent = "Rival strength is the arithmetic mean: " + meanEquation(r.rows);
   $("#fRows").innerHTML = r.rows.map(rowHtml).join("");
+  document.querySelectorAll("#fRows .countNum").forEach(el => { el.textContent = el.dataset.count; });
+  document.querySelectorAll("#fRows .bar i").forEach(el => { el.style.width = el.dataset.w + "%"; });
   $("#fSections").innerHTML = r.sections.filter(s => s.id !== "scores").map(s =>
     `<div class="fSection"><h3>${s.title}</h3>` +
     (s.items ? "<ol>" + s.items.map(i => `<li>${i}</li>`).join("") + "</ol>" : `<p>${s.body}</p>`) +
@@ -39,8 +42,61 @@ function renderFull() {
   wrap.hidden = false;
 }
 
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let receiptSeen = false, scanTimer = null;
+function countTo(el, target, ms) {
+  if (!el) return;
+  if (reducedMotion || ms <= 0) { el.textContent = target; return; }
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / ms);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step); else el.textContent = target;
+  };
+  requestAnimationFrame(step);
+}
+function animateReceipt() {
+  const card = $("#receiptCard");
+  if (!card) return;
+  card.classList.remove("scanning", "scanDone");
+  void card.offsetWidth;
+  const total = Number($("#rTotal").dataset.count || $("#rTotal").textContent) || 0;
+  countTo($("#rTotal"), total, 1100);
+  document.querySelectorAll("#rRows .countNum").forEach((el, i) => countTo(el, Number(el.dataset.count) || 0, 800 + i * 140));
+  document.querySelectorAll("#rRows .bar i").forEach((el, i) => {
+    el.style.transitionDelay = reducedMotion ? "0ms" : (i * 140) + "ms";
+    requestAnimationFrame(() => { el.style.width = el.dataset.w + "%"; });
+  });
+  const steps = ["Scanning sample pages", "Checking price and promise", "Flagging proof gaps", "Sample checked. Simulated scores"];
+  const txt = $("#scanText"), stamp = $("#receiptStamp");
+  if (stamp) stamp.classList.remove("stamped");
+  if (reducedMotion) {
+    if (txt) txt.textContent = steps[steps.length - 1];
+    if (stamp) stamp.classList.add("stamped");
+    card.classList.add("scanDone");
+    return;
+  }
+  card.classList.add("scanning");
+  let i = 0;
+  if (txt) txt.textContent = steps[0];
+  clearInterval(scanTimer);
+  scanTimer = setInterval(() => {
+    i += 1;
+    if (i < steps.length) { if (txt) txt.textContent = steps[i]; return; }
+    clearInterval(scanTimer);
+    card.classList.remove("scanning");
+    card.classList.add("scanDone");
+    if (stamp) stamp.classList.add("stamped");
+  }, 520);
+}
 renderSample(current.host, current.cat);
 renderFull();
+if ("IntersectionObserver" in window) {
+  const rio = new IntersectionObserver((es) => es.forEach(e => {
+    if (e.isIntersecting && !receiptSeen) { receiptSeen = true; animateReceipt(); rio.disconnect(); }
+  }), { threshold: 0.25 });
+  rio.observe($("#receiptCard"));
+} else { receiptSeen = true; animateReceipt(); }
 
 $("#gen").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -51,6 +107,7 @@ $("#gen").addEventListener("submit", (e) => {
   renderFull();
   $("#genMsg").textContent = "Free sample printed for " + n.host + ". Simulated demo scores only. Context.dev is not connected and the Hackmas credits have not been claimed.";
   document.querySelector("#receipt").scrollIntoView({ behavior: "smooth" });
+  receiptSeen = true; animateReceipt();
 });
 
 // Pricing choice is the gate. No fake payment: checkout is not live.
