@@ -8,18 +8,19 @@
 <header class="top"><a class="brand" href="#top" aria-label="Rival Receipt home">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
 <span>Rival Receipt</span></a>
-<button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
-<div class="menu" id="menu" hidden>
+<button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></header>
+<nav class="menu" id="menu" aria-label="Site menu" hidden>
 <a href="#receipt">Sample receipt <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
 <a href="#pricing">Pricing <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
 <a href="#proof">Profit proof <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
 <a href="#top">Print a receipt <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
-</div>
+</nav>
 
 <main id="top">
 <section class="hero pinned">
 <div class="mascot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="9.5" cy="10" r="1.1" fill="currentColor"/><circle cx="14.5" cy="10" r="1.1" fill="currentColor"/><path d="M9 15c1 1.2 5 1.2 6 0M12 3V1.8"/></svg></div>
 <div class="livePanel"><span class="liveTag"><i></i>LIVE SAMPLE</span>
+<figure class="livePhoto"><img src="assets/rival-storefront.jpg" alt="Sample rival storefront photo" loading="lazy"><figcaption>Sample rival storefront preview</figcaption></figure>
 <div class="liveRows">
 <div><span>example-rival.com</span><b class="ok">price</b><b class="ok">proof</b><b class="tick">✓</b></div>
 <div><span>pricing page</span><b class="ok">$29</b><b class="ok">gap</b><b class="tick">✓</b></div>
@@ -58,7 +59,7 @@
 <section id="receipt" class="receiptWrap" aria-live="polite">
 <div class="receipt" id="receiptCard">
 <div class="rHead"><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Free sample. Simulated demo scores. Not live Context.dev data.</small></div>
-<div class="score"><div><span>Rival strength</span><strong id="rTotal">0</strong><small>/ 100</small></div>
+<div class="score"><img class="rivalThumb" src="assets/rival-storefront.jpg" alt="Sample rival storefront preview" loading="lazy"><div><span>Rival strength</span><strong id="rTotal">0</strong><small>/ 100</small></div>
 <p id="rVerdict"></p></div>
 <div id="rRows"></div>
 <div class="rFoot"><h3>Full receipt is gated</h3>
@@ -72,7 +73,7 @@
 <section id="fullWrap" class="receiptWrap" hidden aria-live="polite">
 <div class="receipt fullReceipt" id="fullCard">
 <div class="rHead"><span>FULL RIVAL RECEIPT</span><strong id="fHost">example-rival.com</strong><small>Demo delivery preview. Simulated scores. Context.dev is not connected and credits have not been claimed.</small></div>
-<div class="score"><div><span>Rival strength</span><strong id="fTotal">0</strong><small>/ 100</small></div>
+<div class="score"><img class="rivalThumb" src="assets/rival-checkout.jpg" alt="Sample rival checkout preview" loading="lazy"><div><span>Rival strength</span><strong id="fTotal">0</strong><small>/ 100</small></div>
 <p id="fVerdict"></p></div>
 <div id="fRows"></div>
 <div id="fSections"></div>
@@ -87,18 +88,18 @@
 <section class="how"><h2>How the live version is planned to work</h2>
 <p class="sub">Planned only. Context.dev is not connected, the Hackmas credits have not been claimed, and nothing on this page uses live Context.dev data.</p>
 <div class="cards">
-<article><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><h3>1. Map the site</h3><p>Planned: Context.dev would map public URLs so pricing, offer and proof pages are not missed.</p></article>
-<article><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><h3>2. Scrape the pages</h3><p>Planned: home and pricing pages would become clean Markdown and structured fields on the server.</p></article>
-<article><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><h3>3. Read the brand</h3><p>Planned: brand lookup would add logo, colours and style cues, so the receipt looks like the rival.</p></article>
-<article><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0"/></svg><h3>4. Watch for moves</h3><p>Planned: a weekly monitor would flag price or offer changes. Quiet weeks stay quiet.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><img class="howImg" src="assets/rival-storefront.jpg" alt="Storefront a rival teardown would map" loading="lazy"><h3>1. Map the site</h3><p>Planned: Context.dev would map public URLs so pricing, offer and proof pages are not missed.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><img class="howImg" src="assets/rival-pricing.jpg" alt="Laptop with pricing charts" loading="lazy"><h3>2. Scrape the pages</h3><p>Planned: home and pricing pages would become clean Markdown and structured fields on the server.</p></article>
+<article><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><img class="howImg" src="assets/rival-analytics.jpg" alt="Analytics dashboard on a screen" loading="lazy"><h3>3. Read the brand</h3><p>Planned: brand lookup would add logo, colours and style cues, so the receipt looks like the rival.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0"/></svg><img class="howImg" src="assets/rival-deal.jpg" alt="Two people shaking hands on a deal" loading="lazy"><h3>4. Watch for moves</h3><p>Planned: a weekly monitor would flag price or offer changes. Quiet weeks stay quiet.</p></article>
 </div></section>
 
 <section id="pricing" class="pricing"><h2>Pay once. Use it this week.</h2>
 <p class="sub">Upfront pricing fits a 30 day contest and a real buyer. No fake countdown. Founding price rises only after real sales.</p>
 <div class="plans">
-<article><h3>Sample Receipt</h3><p class="price">$0</p><ul><li>One rival, five scores</li><li>Verdict only</li><li>No card</li></ul><button data-plan="sample" type="button">See free sample</button></article>
-<article class="hot"><span class="tag">Start here</span><h3>Full Receipt</h3><p class="price">$29 <small>once</small></p><ul><li>Exact prices and proof gaps</li><li>Screenshots and brand sheet</li><li>Five post hooks, one outreach script</li><li>Delivered as a shareable page and PDF</li></ul><button data-plan="full" type="button">Choose Full Receipt. Preview delivery</button></article>
-<article><h3>Founding Watch</h3><p class="price" id="foundPrice">$99 <small>/ year upfront</small></p><ul><li>Ten full receipts</li><li>Weekly rival price watch</li><li>Change alerts with source links</li><li>Price rises $10 after every 5 sales, cap $149</li></ul><button data-plan="founding" type="button">Choose Founding Watch. Preview delivery</button></article>
+<article><img class="planImg" src="assets/rival-storefront.jpg" alt="Sample rival storefront" loading="lazy"><h3>Sample Receipt</h3><p class="price">$0 <small>free sample</small></p><ul><li>One rival, five scores</li><li>Verdict only</li><li>No card</li></ul><button data-plan="sample" type="button">See free sample</button></article>
+<article class="hot"><span class="tag">Start here</span><img class="planImg" src="assets/rival-checkout.jpg" alt="Customer paying at checkout" loading="lazy"><h3>Full Receipt</h3><p class="price">$29 <small>once</small></p><ul><li>Exact prices and proof gaps</li><li>Screenshots and brand sheet</li><li>Five post hooks, one outreach script</li><li>Delivered as a shareable page and PDF</li></ul><button data-plan="full" type="button">Choose Full Receipt. Preview delivery</button></article>
+<article><img class="planImg" src="assets/rival-analytics.jpg" alt="Analytics dashboard for weekly watching" loading="lazy"><h3>Founding Watch</h3><p class="price" id="foundPrice">$99 <small>/ year upfront</small></p><ul><li>Ten full receipts</li><li>Weekly rival price watch</li><li>Change alerts with source links</li><li>Price rises $10 after every 5 sales, cap $149</li></ul><button data-plan="founding" type="button">Choose Founding Watch. Preview delivery</button></article>
 </div><p class="fine" id="buyMsg">Checkout is not live yet and no payment is taken on this page. Choosing a paid plan opens a labelled demo preview of full receipt delivery. Connecting checkout is an owner step.</p></section>
 
 <section id="proof" class="proof"><h2>Profit proof, built in from sale one</h2>
@@ -132,7 +133,20 @@
 <p class="fine">Deadline: Wednesday 20 January 2027, 19:00 WAT. Only completed payments in the contest window count.</p></section>
 </main>
 <footer>Rival Receipt. A new Hackmas product concept. Demo data is labelled. Public page data only.</footer>
-<a class="sticky" href="#pricing">Full receipt preview. $29 once at launch.</a>
-<script>const b=document.getElementById('burger'),m=document.getElementById('menu');b.onclick=()=>{const o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)};m.querySelectorAll('a').forEach(a=>a.onclick=()=>m.hidden=true)</script>
+<script>
+(function(){
+  var b=document.getElementById('burger'),m=document.getElementById('menu');
+  function setMenu(open){
+    m.hidden=!open;
+    b.setAttribute('aria-expanded',String(open));
+    b.setAttribute('aria-label',open?'Close menu':'Open menu');
+    document.body.classList.toggle('menuOpen',open);
+  }
+  b.addEventListener('click',function(){setMenu(m.hidden);});
+  m.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setMenu(false);});});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){setMenu(false);b.focus();}});
+  document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))setMenu(false);});
+})();
+</script>
 <script type="module" src="app.js"></script>
 </body></html>
