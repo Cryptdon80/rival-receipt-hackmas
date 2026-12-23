@@ -881,3 +881,461 @@ export function counterOffersFromEvidence({ gaps = [], prices = [], proofTypes =
   for (const f of fillers) { if (offers.length >= 3) break; if (!offers.some(o => o.title === f.title)) offers.push(f); }
   return offers.slice(0, 3);
 }
+
+// Export bundle and citation validation. A parsed receipt can be
+// downloaded as a JSON bundle or a printable HTML file that carries the
+// source text, its SHA-256 hash, the scores with the mean equation,
+// every citation span, the gaps, the counter offers and the honest
+// limits. The validator re-slices every citation span from the source
+// text and compares it with the stored quote, so a bundle can be
+// imported later and re-checked without trusting the file. Nothing is
+// fetched or sent: export and import run in this browser only.
+export const EXPORT_FORMAT = "rival-receipt-export";
+export const EXPORT_VERSION = 1;
+export const EXPORT_LIMITS = [
+  "Parsed from pasted text only. No rival page was fetched to make this bundle.",
+  "Context.dev is not connected and the Hackmas credits have not been claimed.",
+  "Checkout is not live and no payment was taken for this receipt.",
+  "Scores are rule based counts of evidence in the pasted text. They cannot judge layout, speed or mobile checkout.",
+  "The bundle contains the full pasted source text so citations can be rechecked offline. Share it only where that text is safe to share.",
+  "A passing citation check proves each quote sits at its stated offsets in the bundled source text. It does not prove the rival page still says it today.",
+];
+
+// SHA-256 over the UTF-8 bytes of the text, pure and synchronous so the
+// browser page and the tests hash the same way. Checked against the
+// standard test vectors and Node crypto in the test suite.
+export function sha256Hex(input) {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  const bytes = new TextEncoder().encode(String(input ?? ""));
+  const bitLen = bytes.length * 8;
+  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+  const msg = new Uint8Array(paddedLen);
+  msg.set(bytes);
+  msg[bytes.length] = 0x80;
+  const view = new DataView(msg.buffer);
+  view.setUint32(paddedLen - 4, bitLen >>> 0);
+  view.setUint32(paddedLen - 8, Math.floor(bitLen / 4294967296));
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  const w = new Uint32Array(64);
+  for (let block = 0; block < paddedLen; block += 64) {
+    for (let i = 0; i < 16; i += 1) w[i] = view.getUint32(block + i * 4);
+    for (let i = 16; i < 64; i += 1) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i += 1) {
+      const s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + s1 + ch + K[i] + w[i]) >>> 0;
+      const s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (s0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7]
+    .map(x => x.toString(16).padStart(8, "0")).join("");
+}
+
+const cleanSpan = (span) => span && typeof span === "object"
+  ? { start: span.start, end: span.end, quote: span.quote } : null;
+
+// Extra spans a citation also relies on (the evidence line around a
+// price token, the matched words inside a proof line, the other spans
+// behind a score). Exact repeats of the main span are dropped so one
+// place in the source is never counted twice inside one citation.
+function extraSpans(primary, candidates) {
+  const seen = new Set();
+  if (primary) seen.add(primary.start + "|" + primary.end + "|" + primary.quote);
+  const out = [];
+  for (const [role, span] of candidates) {
+    if (!span) continue;
+    const key = span.start + "|" + span.end + "|" + span.quote;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ role, start: span.start, end: span.end, quote: span.quote });
+  }
+  return out;
+}
+
+// Flat citation list for a parsed receipt. Every extracted occurrence,
+// every score row and every declared gap becomes one citation with a
+// stable id. Gaps and not found score rows declare their absence with
+// citationExpected false and a null span: there is no quote to check,
+// and inventing one would be worse than saying so.
+export function collectCitations(receipt) {
+  const r = receipt || {};
+  const citations = [];
+  const add = (citation) => {
+    citations.push({ id: "cite-" + (citations.length + 1), ...citation });
+  };
+  const itemLists = [
+    ["price", r.prices, x => "Price " + x.display, x => "Price found: " + x.display],
+    ["promise", r.promises, () => "Promise line", x => "Promise line: " + x.text],
+    ["proof", r.proof, x => x.label, x => x.label + ": " + x.evidence],
+    ["urgency", r.urgency, () => "Urgency signal", x => "Urgency signal: " + x.evidence],
+    ["cta", r.ctas, () => "Call to action", x => "Call to action: " + x.evidence],
+    ["contradiction", r.contradictions, x => x.label, x => x.label + ": " + x.evidence],
+  ];
+  for (const [kind, items, labelOf, claimOf] of itemLists) {
+    for (const item of items || []) {
+      const occurrences = item.occurrences && item.occurrences.length
+        ? item.occurrences : [{ span: item.span, evidenceSpan: item.evidenceSpan, matchSpan: item.matchSpan }];
+      occurrences.forEach((occ, i) => {
+        const span = cleanSpan(occ.span || item.span);
+        add({
+          kind, label: labelOf(item), claim: claimOf(item),
+          evidence: item.evidence || item.text || "",
+          occurrence: i + 1, occurrenceCount: occurrences.length,
+          citationExpected: true, span,
+          additionalSpans: extraSpans(span, [
+            ["evidence line", occ.evidenceSpan || item.evidenceSpan],
+            ["matched words", occ.matchSpan || item.matchSpan],
+          ]),
+        });
+      });
+    }
+  }
+  for (const row of r.rows || []) {
+    const span = cleanSpan(row.span);
+    add({
+      kind: "score", label: row.label,
+      claim: row.label + " score " + clampScore(row.score) + " / 100",
+      evidence: row.evidence || NOT_FOUND, note: row.note || "",
+      citationExpected: row.evidence !== NOT_FOUND, span,
+      additionalSpans: extraSpans(span, [
+        ["evidence line", row.evidenceSpan],
+        ...(row.spans || []).map(s => ["score evidence", s]),
+      ]),
+    });
+  }
+  for (const gap of r.gaps || []) {
+    add({
+      kind: "gap", label: gap.label, claim: gap.label,
+      evidence: NOT_FOUND, note: gap.detail || "",
+      citationExpected: false, span: null, additionalSpans: [],
+    });
+  }
+  return citations;
+}
+
+function spanIssues(source, span, prefix = "") {
+  if (!span || typeof span !== "object") return [prefix + "missing-citation"];
+  const issues = [];
+  const integers = Number.isInteger(span.start) && Number.isInteger(span.end);
+  if (!integers) issues.push(prefix + "invalid-span");
+  const inRange = integers && span.start >= 0 && span.end > span.start && span.end <= source.length;
+  if (integers && !inRange) issues.push(prefix + "out-of-range");
+  if (typeof span.quote !== "string" || span.quote.length === 0) {
+    issues.push(prefix + "missing-quote");
+  } else if (inRange && source.slice(span.start, span.end) !== span.quote) {
+    issues.push(prefix + "mismatched-quote");
+  }
+  return issues;
+}
+
+// Re-check every citation against the source text. A citation passes
+// only when its span slices back to its exact quote. Missing spans,
+// missing or mismatched quotes, out of range offsets, duplicate
+// citations and duplicate ids all fail by name. Declared absences
+// (citationExpected false with no span) pass as absences, never as
+// evidence. The same span cited by two different claims, for example
+// a price token and the price score row, is not a duplicate.
+export function validateCitations(sourceText, citations) {
+  const source = String(sourceText ?? "");
+  if (!Array.isArray(citations)) {
+    return { ok: false, total: 0, passed: 0, failed: 0, byIssue: {},
+      errors: ["Citations are missing or not a list."], results: [] };
+  }
+  const seenIds = new Set();
+  const seenTuples = new Set();
+  const byIssue = {};
+  const results = citations.map((citation, index) => {
+    const c = citation && typeof citation === "object" ? citation : {};
+    const issues = [];
+    const id = typeof c.id === "string" && c.id ? c.id : null;
+    if (!id) issues.push("missing-id");
+    else if (seenIds.has(id)) issues.push("duplicate-id");
+    else seenIds.add(id);
+    const expected = c.citationExpected !== false;
+    const span = cleanSpan(c.span);
+    if (!span) {
+      if (expected) issues.push("missing-citation");
+    } else {
+      issues.push(...spanIssues(source, span));
+      const tuple = [c.kind || "", c.label || "", span.start, span.end, span.quote].join("|");
+      if (seenTuples.has(tuple)) issues.push("duplicate-citation");
+      else seenTuples.add(tuple);
+    }
+    for (const extra of Array.isArray(c.additionalSpans) ? c.additionalSpans : []) {
+      issues.push(...spanIssues(source, extra, "additional-"));
+    }
+    for (const issue of issues) byIssue[issue] = (byIssue[issue] || 0) + 1;
+    return {
+      id: id || "citation-" + (index + 1),
+      kind: c.kind || "unknown", label: c.label || "", claim: c.claim || "",
+      citationExpected: expected, span,
+      status: issues.length ? "fail" : "pass", issues,
+    };
+  });
+  const passed = results.filter(x => x.status === "pass").length;
+  const failed = results.length - passed;
+  const errors = results.length ? [] : ["No citations to check."];
+  return {
+    ok: results.length > 0 && failed === 0,
+    total: results.length, passed, failed, byIssue, errors, results,
+  };
+}
+
+const plainCopy = (value) => JSON.parse(JSON.stringify(value ?? null));
+
+// Build the downloadable bundle for a parsed receipt. The validation
+// snapshot inside is a record of the check at export time. Import
+// recomputes it from the bundled source text and never trusts it.
+export function buildExportBundle(receipt, { exportedAt = null, urlLabel = null } = {}) {
+  const r = receipt || {};
+  const sourceText = String(r.sourceText ?? "");
+  const when = exportedAt && !Number.isNaN(Date.parse(exportedAt))
+    ? new Date(exportedAt).toISOString() : new Date().toISOString();
+  const citations = collectCitations(r);
+  const validation = validateCitations(sourceText, citations);
+  const scoreCitationId = (row) => {
+    const found = citations.find(c => c.kind === "score" && c.label === row.label);
+    return found ? found.id : null;
+  };
+  return {
+    format: EXPORT_FORMAT,
+    version: EXPORT_VERSION,
+    exportedAt: when,
+    urlLabel: String(urlLabel || r.label || "pasted rival page"),
+    source: {
+      text: sourceText,
+      hashAlgorithm: "SHA-256",
+      hash: sha256Hex(sourceText),
+      charCount: sourceText.length,
+      wordCount: r.wordCount ?? (sourceText.match(/\S+/g) || []).length,
+      lineCount: r.lineCount ?? null,
+      truncated: Boolean(r.truncated),
+      origin: r.source || "pasted text only, parsed in this browser",
+      fetched: false,
+      sent: false,
+    },
+    ok: Boolean(r.ok),
+    verdict: r.verdict || "",
+    scores: {
+      rows: (r.rows || []).map(row => ({
+        id: row.id || null, label: row.label, score: clampScore(row.score),
+        evidence: row.evidence || NOT_FOUND, note: row.note || "",
+        citationId: scoreCitationId(row),
+      })),
+      total: clampScore(r.total),
+      meanEquation: meanEquation(r.rows || []),
+      scale: "Bar scale 0 to 100. Fill length equals the score as a percent of the full track.",
+    },
+    citations,
+    evidence: {
+      prices: plainCopy(r.prices || []),
+      promises: plainCopy(r.promises || []),
+      proof: plainCopy(r.proof || []),
+      proofTypes: plainCopy(r.proofTypes || []),
+      urgency: plainCopy(r.urgency || []),
+      ctas: plainCopy(r.ctas || []),
+      contradictions: plainCopy(r.contradictions || []),
+    },
+    gaps: plainCopy(r.gaps || []),
+    counterOffers: plainCopy(r.counterOffers || []),
+    validation: {
+      ok: validation.ok, total: validation.total,
+      passed: validation.passed, failed: validation.failed,
+      byIssue: validation.byIssue, checkedAt: when,
+      method: "Every citation span was sliced from source.text and compared with its quote.",
+    },
+    limits: [...EXPORT_LIMITS],
+    contextConnected: CONTEXT_CONNECTED,
+    checkoutLive: CHECKOUT_LIVE,
+  };
+}
+
+export function exportBundleJson(bundle) {
+  return JSON.stringify(bundle, null, 2) + "\n";
+}
+
+export function bundleFileName(label, extension = "json") {
+  const safe = String(label || "rival").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "rival";
+  const ext = extension === "html" ? "html" : "json";
+  return "rival-receipt-" + safe + "-bundle." + ext;
+}
+
+// Printable standalone HTML bundle. No scripts, no external assets,
+// every bundled string escaped, so a script tag in the pasted text
+// stays plain text in the export too. The validation banner is
+// recomputed here, not copied from the bundle snapshot.
+export function exportBundleHtml(bundle) {
+  const b = bundle || {};
+  const source = b.source || {};
+  const sourceText = String(source.text ?? "");
+  const validation = validateCitations(sourceText, b.citations);
+  const resultById = new Map(validation.results.map(x => [x.id, x]));
+  const rows = (b.scores && b.scores.rows || []).map(row =>
+    `<div class="row"><div class="top"><span>${escHtml(row.label)}</span><span>${clampScore(row.score)} / 100</span></div>` +
+    `<div class="bar" role="meter" aria-label="${escHtml(row.label)} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${clampScore(row.score)}"><i style="width:${barWidthPercent(row.score)}%"></i></div>` +
+    `<p>Evidence: ${escHtml(row.evidence)}</p><p>${escHtml(row.note)}</p></div>`).join("");
+  const citationRows = (Array.isArray(b.citations) ? b.citations : []).map(c => {
+    const result = resultById.get(c.id) || { status: "fail", issues: ["missing-id"] };
+    const range = c.span
+      ? "chars " + c.span.start + " to " + c.span.end
+      : "no citation, declared absence";
+    const quote = c.span ? escHtml(c.span.quote) : escHtml(NOT_FOUND);
+    const issues = result.issues.length ? " (" + escHtml(result.issues.join(", ")) + ")" : "";
+    return `<li><b>${escHtml(c.id)} ${escHtml(c.kind)}: ${escHtml(c.label)}</b> ` +
+      `<span class="badge ${result.status}">${result.status.toUpperCase()}</span>${issues}<br>` +
+      `${escHtml(c.claim)}<br><span class="range">${escHtml(range)}</span> ` +
+      `<q>${quote}</q></li>`;
+  }).join("");
+  const gapRows = (b.gaps || []).map(g =>
+    `<li><b>${escHtml(g.label)}.</b> ${escHtml(g.detail)}</li>`).join("");
+  const offerRows = (b.counterOffers || []).map(o =>
+    `<li><b>${escHtml(o.title)}.</b> ${escHtml(o.offer)} Based on: ${escHtml(o.basedOn)}.</li>`).join("");
+  const limitRows = (b.limits || []).map(l => `<li>${escHtml(l)}</li>`).join("");
+  const banner = validation.ok
+    ? `<p class="banner pass">Citation check: ${validation.passed} of ${validation.total} citations pass, 0 failed.</p>`
+    : `<p class="banner fail">Citation check FAILED: ${validation.passed} of ${validation.total} citations pass, ${validation.failed} failed. Do not rely on this bundle until the failing citations are fixed.</p>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+    `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<title>Rival Receipt export bundle for ${escHtml(b.urlLabel || "pasted rival page")}</title><style>` +
+    `body{font-family:ui-monospace,Menlo,monospace;background:#f6f1e7;color:#14213d;margin:0;padding:18px}` +
+    `.receipt{max-width:640px;margin:auto;background:#fffdf6;padding:28px 24px;overflow-wrap:anywhere}` +
+    `h1{font-size:1.25rem;text-align:center;letter-spacing:.18em}h2{font-size:1rem;margin:24px 0 8px}` +
+    `.host{text-align:center;font-weight:900;font-size:1.15rem}.note{color:#6b7280;font-size:.85rem;text-align:center}` +
+    `.total{font-size:3rem;font-weight:900}.bar{height:8px;background:#eee3cb;border-radius:99px;overflow:hidden;margin:8px 0}` +
+    `.bar i{display:block;height:100%;max-width:100%;background:#e4572e}` +
+    `.row{padding:12px 0;border-bottom:1px dotted #cbbfa3}.top{display:flex;justify-content:space-between;gap:12px;font-weight:800}` +
+    `.banner{font-weight:900;border-radius:12px;padding:12px 14px}.banner.pass{background:#177245;color:#fff}` +
+    `.banner.fail{background:#e23b2e;color:#fff}.badge{border-radius:99px;padding:1px 8px;font-size:.75rem;font-weight:900}` +
+    `.badge.pass{background:#177245;color:#fff}.badge.fail{background:#e23b2e;color:#fff}` +
+    `.range{background:#17130c;color:#ffd23f;border-radius:99px;padding:1px 8px;font-size:.75rem;font-weight:800}` +
+    `li{margin:8px 0;line-height:1.5}p{line-height:1.55}` +
+    `pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fdfaf2;border:1px solid #ddd0b8;border-radius:12px;padding:14px;font-size:.85rem;line-height:1.6}` +
+    `@media print{body{background:#fff;padding:0}.receipt{max-width:none}}` +
+    `</style></head><body><div class="receipt"><h1>RIVAL RECEIPT EXPORT</h1>` +
+    `<div class="host">${escHtml(b.urlLabel || "pasted rival page")}</div>` +
+    `<p class="note">Exported ${escHtml(b.exportedAt || "")}. Parsed from pasted text only. Context.dev is not connected and checkout is not live. No payment was taken.</p>` +
+    banner +
+    `<p>Source SHA-256<br><b>${escHtml(source.hash || "")}</b><br>` +
+    `${escHtml(source.charCount ?? sourceText.length)} characters, ${escHtml(source.wordCount ?? "")} words${source.truncated ? ", first 20,000 characters used" : ""}. Nothing was fetched or sent.</p>` +
+    `<p>Rival strength<br><span class="total">${clampScore(b.scores && b.scores.total)}</span> / 100</p>` +
+    `<p>${escHtml(b.verdict || "")}</p>` +
+    `<p>Rival strength is the arithmetic mean: ${escHtml(b.scores && b.scores.meanEquation || "")}</p>` +
+    `<p class="note">${escHtml(b.scores && b.scores.scale || "")}</p>${rows}` +
+    `<h2>Every claim and citation</h2><ol>${citationRows}</ol>` +
+    `<h2>Missing proof gaps</h2>${gapRows ? "<ul>" + gapRows + "</ul>" : "<p>No gaps in the pasted text.</p>"}` +
+    `<h2>Three counter offers from the gaps</h2><ol>${offerRows}</ol>` +
+    `<h2>Honest limits</h2><ul>${limitRows}</ul>` +
+    `<h2>Bundled source text</h2><pre>${escHtml(sourceText)}</pre>` +
+    `<p class="note">Thank you. Price with proof.</p></div></body></html>`;
+}
+
+const CITATION_REQUIRED_KINDS = ["price", "promise", "proof", "urgency", "cta", "contradiction"];
+
+// Re-validate an imported bundle from scratch: format, timestamp,
+// source hash, score mean, every citation, and the honest limits.
+// The validation snapshot stored in the file is compared with the
+// recomputed result, never trusted on its own.
+export function validateExportBundle(bundle) {
+  const errors = [];
+  const b = bundle && typeof bundle === "object" ? bundle : null;
+  if (!b) {
+    return { ok: false, errors: ["Bundle is not a JSON object."],
+      citations: validateCitations("", null), hash: null, mean: null };
+  }
+  if (b.format !== EXPORT_FORMAT) errors.push("Unknown bundle format: " + String(b.format ?? "missing") + ".");
+  if (b.version !== EXPORT_VERSION) errors.push("Unsupported bundle version: " + String(b.version ?? "missing") + ".");
+  if (!b.exportedAt || Number.isNaN(Date.parse(b.exportedAt))) errors.push("Export timestamp is missing or not a date.");
+  if (!b.urlLabel || typeof b.urlLabel !== "string") errors.push("URL label is missing.");
+  const source = b.source && typeof b.source === "object" ? b.source : {};
+  const sourceText = typeof source.text === "string" ? source.text : null;
+  if (sourceText === null) errors.push("Bundled source text is missing.");
+  const actualHash = sourceText === null ? null : sha256Hex(sourceText);
+  const hash = { algorithm: source.hashAlgorithm || null, expected: source.hash || null,
+    actual: actualHash, match: Boolean(actualHash && source.hash === actualHash) };
+  if (source.hashAlgorithm !== "SHA-256") errors.push("Source hash algorithm is not SHA-256.");
+  if (!hash.match) errors.push("Source hash does not match the bundled source text.");
+  if (sourceText !== null && source.charCount !== undefined && source.charCount !== sourceText.length) {
+    errors.push("Source character count does not match the bundled source text.");
+  }
+  const rows = b.scores && Array.isArray(b.scores.rows) ? b.scores.rows : null;
+  if (!rows || !rows.length) errors.push("Score rows are missing.");
+  const mean = rows && rows.length
+    ? { total: b.scores.total, expectedTotal: meanScore(rows),
+        equation: b.scores.meanEquation || null, expectedEquation: meanEquation(rows) }
+    : null;
+  if (mean && mean.total !== mean.expectedTotal) {
+    errors.push("Score total " + String(mean.total) + " is not the mean of the rows (" + mean.expectedTotal + ").");
+  }
+  if (mean && mean.equation !== mean.expectedEquation) {
+    errors.push("Mean equation does not match the score rows.");
+  }
+  const citations = validateCitations(sourceText ?? "", b.citations);
+  if (!citations.ok) {
+    errors.push("Citation check failed: " + citations.passed + " of " + citations.total +
+      " citations pass, " + citations.failed + " failed.");
+  }
+  for (const c of Array.isArray(b.citations) ? b.citations : []) {
+    if (!c || typeof c !== "object") continue;
+    if (CITATION_REQUIRED_KINDS.includes(c.kind) && c.citationExpected === false) {
+      errors.push("Citation " + String(c.id || "?") + " (" + c.kind + ") wrongly declares no citation expected.");
+    }
+    if (c.kind === "score" && c.evidence && c.evidence !== NOT_FOUND && c.citationExpected === false) {
+      errors.push("Score citation " + String(c.id || "?") + " quotes evidence but declares no citation expected.");
+    }
+    if (c.kind === "gap" && c.span) {
+      errors.push("Gap citation " + String(c.id || "?") + " carries a span, but a gap is a declared absence.");
+    }
+  }
+  if (!Array.isArray(b.gaps)) errors.push("Gaps list is missing.");
+  if (!Array.isArray(b.counterOffers)) errors.push("Counter offers list is missing.");
+  const limitsText = Array.isArray(b.limits) ? b.limits.join(" ") : "";
+  if (!/Context\.dev is not connected/i.test(limitsText)) errors.push("Honest limits do not state that Context.dev is not connected.");
+  if (!/checkout is not live/i.test(limitsText)) errors.push("Honest limits do not state that checkout is not live.");
+  if (b.validation && typeof b.validation === "object" &&
+      (b.validation.passed !== citations.passed || b.validation.failed !== citations.failed ||
+       b.validation.total !== citations.total)) {
+    errors.push("Stored validation snapshot does not match the recomputed citation check.");
+  }
+  return { ok: errors.length === 0, errors, citations, hash, mean };
+}
+
+// Parse an imported bundle from JSON text or an already parsed object
+// and re-validate it. Returns the bundle either way when it parses,
+// so the page can show exactly which citations failed.
+export function parseExportBundle(input) {
+  let bundle = input;
+  if (typeof input === "string") {
+    try {
+      bundle = JSON.parse(input);
+    } catch {
+      return { ok: false, bundle: null, errors: ["That file is not valid JSON."],
+        validation: validateExportBundle(null) };
+    }
+  }
+  const validation = validateExportBundle(bundle);
+  return { ok: validation.ok, bundle: bundle && typeof bundle === "object" ? bundle : null,
+    errors: validation.errors, validation };
+}

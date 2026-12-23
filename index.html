@@ -142,7 +142,7 @@
 
 <section id="paste" class="paste">
 <h2>Paste a rival page. Get an evidence receipt.</h2>
-<p class="sub">This part is real now. Copy the visible text from a rival home or pricing page and paste it here. The parser runs in your browser, nothing is fetched and nothing is sent anywhere. Every score below is computed from evidence quoted out of your pasted text, so a different page prints a different receipt. Each price, promise, proof, urgency and call to action line carries its exact character span in your text, and the receipt highlights those spans in a source view of your paste.</p>
+<p class="sub">This part is real now. Copy the visible text from a rival home or pricing page and paste it here. The parser runs in your browser, nothing is fetched and nothing is sent anywhere. Every score below is computed from evidence quoted out of your pasted text, so a different page prints a different receipt. Each price, promise, proof, urgency and call to action line carries its exact character span in your text, and the receipt highlights those spans in a source view of your paste. You can download the parsed receipt as a JSON or printable HTML export bundle, and every citation in it is rechecked against the source text before export and again on import.</p>
 <form id="pasteForm" class="pasteForm">
 <label for="pasteLabel">Rival page label, optional</label>
 <input id="pasteLabel" type="text" placeholder="rivalstore.com/pricing" value="sample-rival.example/pricing" autocomplete="off">
@@ -157,6 +157,22 @@
 <p class="emailMsg" id="pasteMsg" aria-live="polite"></p>
 </form>
 <div id="pasteResult" aria-live="polite"></div>
+<div class="exportPanel" id="exportPanel">
+<h3>Export bundle and citation check</h3>
+<p>Download this parsed receipt as a bundle you can keep or send: source text with its SHA-256 hash, URL label, export timestamp, scores with the mean equation, every claim and citation with its span start, end and quote, missing proof gaps, counter offers and honest limits. The bundle includes the full pasted text so citations can be rechecked offline, so share it only where that text is safe to share. Nothing is fetched or sent to make it.</p>
+<p class="citationSummary" id="citationSummary" aria-live="polite">Citation check runs when text is parsed.</p>
+<p class="sourceHash">Source SHA-256 <span id="sourceHash">not parsed yet</span></p>
+<div class="exportBtns">
+<button id="exportJsonBtn" type="button">Download JSON bundle</button>
+<button id="exportHtmlBtn" type="button" class="ghostBtn">Download printable HTML bundle</button>
+</div>
+<p class="fine" id="exportMsg" aria-live="polite">Export is blocked if any citation fails its check, or if there is not enough pasted text to score. Context.dev is not connected and checkout is not live, and the bundle says so.</p>
+<label for="importBundle">Import and re-validate a JSON bundle</label>
+<input id="importBundle" type="file" accept=".json,application/json">
+<p class="fine">Import recomputes the source hash and rechecks every citation span against the bundled source text. It does not trust the validation snapshot stored in the file. A passing bundle loads its source text back into the box above. A failing bundle is not loaded, and the failing citations are listed here.</p>
+<p class="emailMsg" id="importMsg" aria-live="polite"></p>
+<div id="importResult"></div>
+</div>
 </section>
 
 <section id="messy" class="messy">
@@ -238,6 +254,7 @@
 <thead><tr><th scope="col">Part</th><th scope="col">State</th><th scope="col">What that means</th></tr></thead>
 <tbody>
 <tr><td>Paste a rival page parser</td><td><span class="state realNow">Real now</span></td><td>Runs in your browser on text you paste. Prices, promise lines, proof, urgency and calls to action are extracted and quoted with exact character spans, highlighted in a source view of your paste. The messy input test set on this page runs labelled fixtures through the same parser and counts the results live. Scores change with the input. Nothing is fetched or sent.</td></tr>
+<tr><td>Export bundle and citation validator</td><td><span class="state realNow">Real now</span></td><td>Downloads a JSON or printable HTML bundle of a parsed receipt with the source hash, timestamp, scores and mean equation, every citation span, gaps, counter offers and limits. Every citation is sliced back from the source text and compared with its quote before export, export is blocked on any failure, and an imported bundle is rechecked the same way. The bundle carries the full pasted text, so share it only where that text is safe.</td></tr>
 <tr><td>Profit calculator and proof CSV</td><td><span class="state realNow">Real now</span></td><td>Arithmetic on numbers you type, plus a downloadable CSV template. No records are stored or submitted.</td></tr>
 <tr><td>Email save</td><td><span class="state realNow">Real now, local only</span></td><td>Saves in this browser using localStorage. No backend is connected, nothing is sent, and no launch email can be sent from it yet.</td></tr>
 <tr><td>URL sample receipt scores</td><td><span class="state simulated">Simulated</span></td><td>The five scores from a typed URL are a labelled demo. No rival page was read to make them.</td></tr>
@@ -253,6 +270,7 @@
 <details><summary>Does the parser read the rival website for me?</summary><p>No. You paste the visible page text and it parses that text in your browser. Automatic reading of public pages through Context.dev is planned, not connected, and the credits have not been claimed.</p></details>
 <details><summary>Why did two rival pages get different scores?</summary><p>Because the scores count evidence in the pasted text: distinct prices, promise lines, proof types, urgency lines and calls to action. Each score line quotes the evidence it used, or says not found in pasted text.</p></details>
 <details><summary>What should I paste for a fair score?</summary><p>The headline, the price block, any reviews or numbers, the guarantee line and the buy or start button text. If you leave the price block out, price visibility scores zero and the receipt says why.</p></details>
+<details><summary>What is in the export bundle, and what does the citation check prove?</summary><p>The JSON and printable HTML bundles carry the pasted source text, its SHA-256 hash, the URL label, the export timestamp, the five scores with the mean equation, every claim and citation with span start, end and quote, the gaps, the counter offers and the honest limits. The check slices each span out of the bundled source text and compares it with the stored quote, and flags missing, mismatched, duplicate or out of range citations. Export is blocked if any citation fails, and importing a bundle runs the same check again. A pass proves the quotes sit at their stated offsets in the bundled text. It does not prove the rival page still says it today.</p></details>
 <details><summary>Can I buy the full receipt today?</summary><p>No. Checkout is not live yet and no payment is taken here. The $0 sample, $29 Full Receipt and $99 Founding Watch prices are shown so the offer is clear before checkout opens.</p></details>
 <details><summary>Where does my pasted text or email go?</summary><p>Pasted text stays in this page and is parsed locally. A saved email stays in this browser using localStorage. Neither is sent anywhere because no backend is connected.</p></details>
 <details><summary>What does the full receipt add when it is live?</summary><p>Exact prices with source links, proof gaps page by page, screenshots, a brand sheet, three counter offers, five post hooks and one outreach script. Until Context.dev and checkout are connected, that delivery is a labelled demo preview.</p></details>
@@ -262,7 +280,7 @@
 <h2>Roadmap, in order</h2>
 <p class="sub">Each step unlocks the next. Nothing below is claimed as done until it is tested the way a buyer would use it.</p>
 <ol class="roadList">
-<li><strong>Now.</strong> Paste parser, evidence receipt, profit calculator and honest sample on this page. Real in the browser, no account needed.</li>
+<li><strong>Now.</strong> Paste parser, evidence receipt, export bundle with citation validation, profit calculator and honest sample on this page. Real in the browser, no account needed.</li>
 <li><strong>Owner step.</strong> Claim the Hackmas Context.dev credits, then connect the key on a server only. Never in browser code, never a visitor key.</li>
 <li><strong>Next build.</strong> Server side site map and scrape for home and pricing pages, cached by host, feeding the same evidence parser so URL receipts quote real pages.</li>
 <li><strong>Then.</strong> Brand sheet and screenshots in the full receipt, plus one checkout product for the $29 Full Receipt and $99 Founding Watch.</li>

@@ -1,4 +1,4 @@
-import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND, highlightedSourceHtml, runMessyFixtures } from "./core.js";
+import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND, highlightedSourceHtml, runMessyFixtures, buildExportBundle, exportBundleJson, exportBundleHtml, bundleFileName, parseExportBundle } from "./core.js";
 const $ = (s) => document.querySelector(s);
 let current = { host: "example-rival.com", cat: "saas" };
 let choice = null;
@@ -225,8 +225,59 @@ function spanRange(item) {
   }
   return out;
 }
+let currentReceipt = null;
+function downloadText(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+// Citation check and export gate. The bundle is rebuilt at download
+// time and every citation is re-sliced from the source text. Export
+// is blocked, with the reason on the page, if any citation fails or
+// there is not enough pasted text to score.
+function updateExportPanel(r, bundle) {
+  const v = bundle.validation;
+  const summary = $("#citationSummary");
+  summary.textContent = "Citation check: " + v.passed + " of " + v.total +
+    " citations pass, " + v.failed + " failed." +
+    (v.ok ? " Every span slices back to its exact quote in the pasted text."
+      : " Export is blocked until the failing citations are fixed.");
+  summary.classList.toggle("isPass", v.ok);
+  summary.classList.toggle("isFail", !v.ok);
+  $("#sourceHash").textContent = bundle.source.hash;
+  const blocked = !v.ok || !r.ok;
+  $("#exportJsonBtn").disabled = blocked;
+  $("#exportHtmlBtn").disabled = blocked;
+  $("#exportMsg").textContent = !v.ok
+    ? "Export blocked: " + v.failed + " citation(s) failed the check. Nothing was downloaded."
+    : !r.ok
+      ? "Export blocked: paste more of the rival page first, then parse again."
+      : "Ready to export. The bundle includes the full pasted text, its hash, every citation span, gaps, counter offers and honest limits. Context.dev is not connected and checkout is not live, and the bundle says so.";
+}
+function exportBundle(kind) {
+  if (!currentReceipt) return;
+  const bundle = buildExportBundle(currentReceipt,
+    { urlLabel: $("#pasteLabel").value.trim() || currentReceipt.label });
+  updateExportPanel(currentReceipt, bundle);
+  if (!bundle.validation.ok) return;
+  if (!currentReceipt.ok) return;
+  if (kind === "html") {
+    downloadText(bundleFileName(bundle.urlLabel, "html"), exportBundleHtml(bundle), "text/html");
+  } else {
+    downloadText(bundleFileName(bundle.urlLabel, "json"), exportBundleJson(bundle), "application/json");
+  }
+  $("#exportMsg").textContent = "Downloaded the " + (kind === "html" ? "printable HTML" : "JSON") +
+    " bundle for " + bundle.urlLabel + " at " + bundle.exportedAt +
+    ". Citation check: " + bundle.validation.passed + " of " + bundle.validation.total +
+    " citations pass. The bundle includes the full pasted text, so share it only where that text is safe to share.";
+}
 function renderPaste() {
   const r = parseRivalText($("#pasteText").value, { urlLabel: $("#pasteLabel").value });
+  currentReceipt = r;
+  const bundle = buildExportBundle(r, { urlLabel: $("#pasteLabel").value.trim() || r.label });
+  const v = bundle.validation;
   $("#pasteMsg").textContent = r.message;
   const rows = r.rows.map(x => {
     const score = clampScore(x.score);
@@ -238,7 +289,8 @@ function renderPaste() {
     `<div class="receipt evidenceReceipt"><div class="rHead"><span>EVIDENCE RECEIPT</span><strong>${esc(r.label)}</strong>` +
     `<small>Real parse of pasted text. ${esc(r.source)}. ${r.wordCount} words, ${r.lineCount} lines${r.truncated ? ", first 20,000 characters used" : ""}.</small></div>` +
     `<div class="evScore"><span>Rival strength from pasted text</span><strong>${clampScore(r.total)}</strong><small>/ 100</small><p>${esc(r.verdict)}</p></div>` +
-    `<p class="meanLine">Rival strength is the arithmetic mean: ${esc(meanEquation(r.rows))}</p>` + rows +
+    `<p class="meanLine">Rival strength is the arithmetic mean: ${esc(meanEquation(r.rows))}</p>` +
+    `<p class="citationLine ${v.ok ? "isPass" : "isFail"}">Citation check: ${v.passed} of ${v.total} citations pass, ${v.failed} failed. Every span was sliced from your pasted text and compared with its quote. Export is blocked if any citation fails.</p>` + rows +
     `<div class="evGrid">` +
     evidenceList("Prices found", r.prices, x => "<b>" + esc(x.display) + "</b> in \"" + esc(x.evidence) + "\"" + spanRange(x)) +
     evidenceList("Promise lines", r.promises, x => "\"" + esc(x.text) + "\"" + spanRange(x)) +
@@ -254,12 +306,53 @@ function renderPaste() {
     `<div class="fSection"><h3>Three counter offers from the gaps</h3><ol>` +
     r.counterOffers.map(o => `<li><b>${esc(o.title)}.</b> ${esc(o.offer)} <span class="basedOn">Based on: ${esc(o.basedOn)}.</span></li>`).join("") +
     `</ol></div><div class="barcode" aria-hidden="true"></div><small>Evidence quoted from your pasted text. Nothing was fetched or sent.</small></div>`;
+  updateExportPanel(r, bundle);
 }
 $("#pasteText").value = SAMPLE_RIVAL_TEXT;
 renderPaste();
 $("#pasteForm").addEventListener("submit", (e) => { e.preventDefault(); renderPaste(); $("#pasteResult").scrollIntoView({ behavior: "smooth", block: "start" }); });
 $("#pasteSample").addEventListener("click", () => { $("#pasteText").value = SAMPLE_RIVAL_TEXT; $("#pasteLabel").value = "sample-rival.example/pricing"; renderPaste(); });
 $("#pasteClear").addEventListener("click", () => { $("#pasteText").value = ""; renderPaste(); $("#pasteText").focus(); });
+$("#exportJsonBtn").addEventListener("click", () => exportBundle("json"));
+$("#exportHtmlBtn").addEventListener("click", () => exportBundle("html"));
+// Import re-validates from scratch: hash recomputed, every citation
+// re-sliced, stored snapshot not trusted. Only a passing bundle is
+// loaded back into the paste box.
+$("#importBundle").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let text;
+  try {
+    text = await file.text();
+  } catch {
+    $("#importMsg").textContent = "That file could not be read. Nothing was loaded.";
+    return;
+  }
+  const result = parseExportBundle(text);
+  const v = result.validation.citations;
+  if (!result.ok) {
+    const failed = v.results.filter(x => x.status === "fail");
+    $("#importMsg").textContent = "Import failed its recheck and was not loaded. " +
+      v.passed + " of " + v.total + " citations pass, " + v.failed + " failed.";
+    $("#importResult").innerHTML =
+      "<ul class=\"importErrors\">" +
+      result.errors.map(err => "<li>" + esc(err) + "</li>").join("") +
+      failed.map(x => "<li>" + esc(x.id) + " " + esc(x.kind) + ": " + esc(x.label) +
+        " failed (" + esc(x.issues.join(", ")) + ")</li>").join("") +
+      "</ul>";
+    return;
+  }
+  const bundle = result.bundle;
+  $("#pasteText").value = bundle.source.text;
+  $("#pasteLabel").value = bundle.urlLabel;
+  renderPaste();
+  $("#importResult").innerHTML = "";
+  $("#importMsg").textContent = "Bundle rechecked and loaded: " + v.passed + " of " + v.total +
+    " citations pass, " + v.failed + " failed. Source hash matches. Exported " +
+    bundle.exportedAt + " for " + bundle.urlLabel + ".";
+  $("#exportPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 // Messy input test set. The fixtures run through the same parser on
 // page load and the counts below are computed from that run. Nothing
