@@ -46,7 +46,7 @@ button:hover,.plans a:hover{background:#e4572e}.fine{font-size:.86rem;color:#6b7
   body.printing-full #downloadBtn,body.printing-full #printBtn{display:none!important}
 }
 
-/* rent-a-bot reference redesign */
+/* pinned card reference redesign */
 body{background:#17171c;background-image:radial-gradient(#33333d 1.2px,transparent 1.3px);background-size:26px 26px;color:#17130c}
 .top{background:rgba(23,23,28,.94);border-bottom:1px solid #2c2c35;color:#fff}
 .brand{color:#fff;font-size:1.25rem;letter-spacing:-.02em}.brand svg{color:#ffd23f;background:#ffd23f;stroke:#17130c;border-radius:7px;padding:3px;transform:rotate(-4deg)}
@@ -194,14 +194,14 @@ section[id],main[id]{scroll-margin-top:86px}
   .menuIcon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:#f3ead9;color:#b23c17}
   .menuIcon svg{width:19px;height:19px;color:#b23c17}
   .menuWord{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .menuChev{width:15px;height:15px;flex:none;color:#b7ab90}
+  .menuChev{width:13px;height:13px;flex:none;color:#b7ab90}
 }
 @media(min-width:860px){
   .menuTop{display:none!important}
   .menuItem .menuIcon,.menuItem .menuChev{display:none!important}
 }
 
-/* Moving marquee chips, rentabot mechanism: one track, two identical
+/* Moving marquee chips, moving chips mechanism: one track, two identical
    groups, translateX -50% loops seamlessly. Pauses on hover or focus. */
 .marquee{margin-top:16px;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
@@ -223,3 +223,22 @@ section[id],main[id]{scroll-margin-top:86px}
   .marqueeGroup{flex-wrap:wrap;padding-right:0;max-width:100%}
   .marqueeGroup[aria-hidden="true"]{display:none}
 }
+
+/* Under the hood: unlock cards, live stamp checks, model runs data cards.
+   Original Rival wording and colours, mechanism only from reference. */
+.hood{max-width:1100px;margin:0 auto;padding:34px 18px}
+.unlocks{display:grid;gap:12px;margin:16px 0}
+.unlock{position:relative;background:#ffd23f;color:#17130c;border-radius:14px;padding:16px 18px 20px;transform:rotate(-.6deg);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.unlock:nth-child(2){transform:rotate(.5deg)}
+.unlock small{font-style:italic;font-weight:700;opacity:.75}
+.unlock p{margin:4px 0 0;font-weight:850;font-size:1.02rem;line-height:1.35;max-width:34ch}
+.stamp{display:inline-block;margin-top:12px;padding:3px 9px;border:2px solid #0a7a4a;border-radius:6px;color:#0a7a4a;font-size:.68rem;font-weight:900;letter-spacing:.12em;transform:rotate(-4deg) scale(1.6);opacity:0}
+.stamp.stamped{animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stampIn{from{opacity:0;transform:rotate(-10deg) scale(1.9)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+.hoodCards{display:grid;gap:10px}
+.hoodCards article{background:#1d1810;border:1px solid #3a3222;border-radius:16px;padding:16px 18px;color:#f5eeda}
+.hoodCards small{text-transform:uppercase;letter-spacing:.14em;font-size:.68rem;font-weight:850;color:#cbbd97}
+.hoodCards p{margin:6px 0 0;line-height:1.5}
+@media(min-width:860px){.unlocks{grid-template-columns:repeat(3,1fr)}.hoodCards{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion: reduce){.stamp{opacity:1;transform:rotate(-4deg);animation:none}.unlock{transform:none}}
+.hood h2{color:#fdfaf2}.hood .sub{color:#cbbd97}

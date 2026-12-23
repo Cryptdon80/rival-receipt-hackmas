@@ -239,7 +239,7 @@ test("menu: inline nav on desktop, burger dropdown only below 860px", () => {
   assert.ok(!/nav a:nth-child\(\d\)\{display:none\}/.test(css), "no menu link may be hidden on small screens");
 });
 
-test("menu clean list: search and actions on top, icon left, no copied branding", () => {
+test("menu words only: search and actions on top, no icons, small arrows", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const menu = html.split('id="menu"')[1].split("</nav>")[0];
@@ -250,14 +250,13 @@ test("menu clean list: search and actions on top, icon left, no copied branding"
   for (const action of [">Print</a>", ">Pricing</a>", ">Save email</a>"]) {
     assert.ok(menu.includes(action), "missing menu action " + action);
   }
-  // Five list items, each icon first, then the word, then a chevron.
+  // Five list items, word only, then a small arrow. No icons.
   const items = menu.match(/class="menuItem"/g) || [];
   assert.equal(items.length, 5);
   for (const word of ["Sample receipt", "Pricing", "Launch note", "Profit proof", "Print a receipt"]) {
     const at = menu.indexOf('class="menuWord">' + word);
     assert.ok(at > 0, "missing menu word " + word);
-    assert.ok(menu.lastIndexOf('class="menuIcon"', at) > menu.lastIndexOf('class="menuItem"', at),
-      word + " must have its icon on the left");
+    assert.ok(!menu.includes('class="menuIcon"'), "menu icons removed, words only");
     assert.ok(menu.indexOf('class="menuChev"', at) > at, word + " must keep its chevron");
   }
   // Search filters the list in the page script.
@@ -265,7 +264,7 @@ test("menu clean list: search and actions on top, icon left, no copied branding"
   assert.match(html, /filterMenu/);
   assert.match(html, /No menu items match/);
   // Clean list styling on phone, search block hidden in desktop inline nav.
-  assert.match(css, /\.menuIcon\{display:grid;place-items:center;width:36px;height:36px/);
+  assert.match(css, /\.menuChev\{width:13px;height:13px/);
   assert.match(css, /\.menuSearch\{display:flex/);
   assert.match(css, /\.menuActions a\{flex:1/);
   assert.match(css, /@media\(min-width:860px\)\{\s*\.menuTop\{display:none!important\}/);
@@ -274,7 +273,7 @@ test("menu clean list: search and actions on top, icon left, no copied branding"
   assert.match(html, /Rival Receipt/);
 });
 
-test("marquee chips: seamless rentabot loop, honest jobs line, reduced motion", () => {
+test("marquee chips: seamless loop, honest jobs line, reduced motion", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   // Two identical groups on one track; the copy is hidden from assistive tech.
@@ -309,4 +308,17 @@ test("marquee chips: seamless rentabot loop, honest jobs line, reduced motion", 
   assert.equal((html.match(/scaleTicks/g) || []).length, 2);
   assert.match(html, /id="emailForm"/);
   assert.match(html, /class="gateBtn" href="#pricing"/);
+});
+
+test("under the hood unlocks, stamp checks, model runs data cards, honest sample", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(html, /id="hood"/);
+  assert.equal((html.match(/class="unlock"/g) || []).length, 3);
+  assert.equal((html.match(/SAMPLE CHECKED/g) || []).length, 3);
+  for (const w of ["Model", "Runs on", "Your data", "Brings its own", "Uses yours"]) assert.ok(html.includes("<small>" + w + "</small>"), w);
+  assert.match(html, /Not connected yet, credits not claimed/);
+  assert.match(css, /@keyframes stampIn/);
+  assert.match(css, /prefers-reduced-motion: reduce\)\{\.stamp\{opacity:1/);
+  assert.ok(!/rent-a-bot|rentabot/i.test(html + css), "no copied branding");
 });

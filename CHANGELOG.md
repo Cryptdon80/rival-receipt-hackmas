@@ -33,3 +33,5 @@ Rival redesign rent-a-bot style pinned cream cards.
 - Jobs line is honest sample wording: "Rival checks today: 1 sample on this page, simulated scores, no live jobs yet". The invented on time and timing stats are gone.
 - Menu, arithmetic score bars and email CTA unchanged and covered by a regression assertion in the new marquee test. 16 tests pass.
 - Proof in screenshots/rival-marquee-desktop.png, screenshots/rival-marquee-mobile.png and screenshots/rival-marquee-reduced-motion.png.
+- 2026-12-23 menu words only, icons removed, small arrows.
+- 2026-12-23 Rival Under the hood unlock cards, SAMPLE CHECKED stamp animation, model/runs/data cards.
