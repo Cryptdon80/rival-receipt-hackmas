@@ -94,3 +94,9 @@ No spending, KYC, payment setup or submission was done in this prototype step.
 - Win and loss log saved on device: win rate, average value won and lost, top loss reason and per rival record.
 - Research checked 2026-12-23: Klue and Crayon comparisons at tomba.io/blog/crayon-vs-klue and revspire.io/compare/klue-vs-crayon. Lesson used: battlecards and win loss records are where enterprise tools earn their fee, and pricing page change detection is the monitoring job buyers pay for. Rival Receipt does the local, evidence quoted version for one rival at a time.
 - Tests 41 passing. Not deployed, not emailed.
+
+## Proof of functionality, 2026-12-23
+- New Proof of functionality section on the page with three states and no blending. Implemented: paste parser, span citations, export bundle, battlecard, change diff. Sample and simulated: sample scores, sample text and fixtures, full receipt preview. Not yet: Context.dev is not connected, no automatic fetch, checkout is not live, no weekly monitoring.
+- The What is real table gained matching Real now rows for the battlecard and receipt CSV and the change diff between two pastes.
+- Menu unchanged, words only with small arrows.
+- Tests 43 passing. Not deployed.

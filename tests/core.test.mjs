@@ -856,3 +856,53 @@ test("super UI: section, wide image, csv and battlecard wiring, no em dash", () 
   assert.match(app, /diffReceipts/);
   assert.ok(!html.split('id="super"')[1].split('class="how"')[0].includes("\u2014"));
 });
+
+test("proof of functionality: three states with the honest lists", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const start = html.indexOf('id="proof-of-functionality"');
+  assert.ok(start > 0);
+  const section = html.slice(start, html.indexOf('id="real"', start));
+  for (const phrase of [
+    "Proof of functionality",
+    "IMPLEMENTED",
+    "Paste parser",
+    "Span citations",
+    "character span",
+    "Export bundle",
+    "Battlecard",
+    "Change diff",
+    "SAMPLE AND SIMULATED",
+    "Sample scores",
+    "simulated demo scores",
+    "NOT YET",
+    "Context.dev is not connected",
+    "No automatic fetch",
+    "Checkout is not live",
+    "No weekly monitoring",
+  ]) assert.ok(section.includes(phrase), "missing: " + phrase);
+  assert.ok(!section.includes("—"), "no em dash in proof section");
+  // The implemented claims are backed by real core functions, not copy.
+  const parsed = parseRivalText(SAMPLE_RIVAL_TEXT);
+  assert.ok(parsed.prices.length > 0 && parsed.prices[0].span);
+  assert.ok(battlecardFromReceipt(parsed).sayFirst.length > 0);
+  const quiet = diffReceipts(SAMPLE_RIVAL_TEXT, SAMPLE_RIVAL_TEXT);
+  assert.deepEqual(quiet.prices.added, []);
+  assert.deepEqual(quiet.prices.removed, []);
+  // Real table stays in step with the section.
+  assert.match(html, /Battlecard and receipt CSV/);
+  assert.match(html, /Change diff between two pastes/);
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.proofStateGrid/);
+  assert.match(css, /\.proofStateNotYet/);
+});
+
+test("proof section keeps the menu words only", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const menu = html.split('id="menu"')[1].split("</nav>")[0];
+  assert.equal((menu.match(/class="menuItem"/g) || []).length, 6);
+  assert.ok(!menu.includes('class="menuIcon"'));
+  assert.ok(!menu.includes("proof-of-functionality"), "menu unchanged by proof section");
+  for (const word of ["Sample receipt", "Pricing", "Launch note", "Profit proof", "Print a receipt", "Battlecard"]) {
+    assert.ok(menu.includes('class="menuWord">' + word), word);
+  }
+});

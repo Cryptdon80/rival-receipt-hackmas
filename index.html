@@ -293,6 +293,43 @@
 </section>
 
 
+<section id="proof-of-functionality" class="proofStates">
+<h2>Proof of functionality</h2>
+<p class="sub">Three states, no blending. What runs today, what is sample, and what is not built yet.</p>
+<div class="proofStateGrid">
+<article class="proofState proofStateReal">
+<small>IMPLEMENTED</small>
+<h3>Real in your browser</h3>
+<ul>
+<li><strong>Paste parser.</strong> Copy visible rival page text in and it extracts prices, promises, proof, urgency and calls to action locally. Nothing is fetched and nothing is sent.</li>
+<li><strong>Span citations.</strong> Every extracted line carries its exact character span, highlighted in a source view, and each span slices back to its quoted text.</li>
+<li><strong>Export bundle.</strong> Download the parsed receipt as JSON or printable HTML with the source hash, scores, citations, gaps and limits. Citation checks run before export and again on import.</li>
+<li><strong>Battlecard.</strong> The evidence receipt becomes a one page battlecard with deal questions drawn from the proof gaps, plus a CSV export for a spreadsheet.</li>
+<li><strong>Change diff.</strong> Paste two versions of the same rival page and the diff lists added and removed prices, promises, proof and gaps, plus the strength move.</li>
+</ul>
+</article>
+<article class="proofState proofStateSample">
+<small>SAMPLE AND SIMULATED</small>
+<h3>Labelled demo data</h3>
+<ul>
+<li><strong>Sample scores.</strong> The five scores from a typed URL are simulated demo scores. No rival page was read to make them.</li>
+<li><strong>Sample text and fixtures.</strong> The preloaded rival text and the messy input fixtures are labelled test text written for this page, not live rival data.</li>
+<li><strong>Full receipt preview.</strong> Choosing a paid plan opens a demo preview. Prices, screenshots and brand data inside it say not collected, because they were not.</li>
+</ul>
+</article>
+<article class="proofState proofStateNotYet">
+<small>NOT YET</small>
+<h3>Not claimed as live</h3>
+<ul>
+<li><strong>Context.dev is not connected.</strong> The Hackmas credits have not been claimed and no key is entered here.</li>
+<li><strong>No automatic fetch.</strong> This page does not read a rival website for you. Automatic reading of public pages is planned, not connected.</li>
+<li><strong>Checkout is not live.</strong> No payment is taken on this page. Connecting checkout is an owner step.</li>
+<li><strong>No weekly monitoring.</strong> Weekly rival watching and change alerts need the Context.dev monitor plus a real email backend. Neither exists yet.</li>
+</ul>
+</article>
+</div>
+</section>
+
 <section id="real" class="real">
 <h2>What is real, what is simulated, what is an owner step</h2>
 <p class="sub">No blended claims. Each part of this page sits in exactly one row state.</p>
@@ -301,6 +338,8 @@
 <tbody>
 <tr><td>Paste a rival page parser</td><td><span class="state realNow">Real now</span></td><td>Runs in your browser on text you paste. Prices, promise lines, proof, urgency and calls to action are extracted and quoted with exact character spans, highlighted in a source view of your paste. The messy input test set on this page runs labelled fixtures through the same parser and counts the results live. Scores change with the input. Nothing is fetched or sent.</td></tr>
 <tr><td>Export bundle and citation validator</td><td><span class="state realNow">Real now</span></td><td>Downloads a JSON or printable HTML bundle of a parsed receipt with the source hash, timestamp, scores and mean equation, every citation span, gaps, counter offers and limits. Every citation is sliced back from the source text and compared with its quote before export, export is blocked on any failure, and an imported bundle is rechecked the same way. The bundle carries the full pasted text, so share it only where that text is safe.</td></tr>
+<tr><td>Battlecard and receipt CSV</td><td><span class="state realNow">Real now</span></td><td>Built from the parsed evidence receipt in your browser. The battlecard turns proof gaps into deal questions and names what pasted text cannot prove. The CSV carries scores, prices, promises, proof, gaps, counter offers and the character span behind each line.</td></tr>
+<tr><td>Change diff between two pastes</td><td><span class="state realNow">Real now</span></td><td>Compares two pasted versions of the same rival page and lists added and removed prices, promises, proof and gaps, plus the strength move. It compares only what you paste. It does not watch the page for you.</td></tr>
 <tr><td>Profit calculator and proof CSV</td><td><span class="state realNow">Real now</span></td><td>Arithmetic on numbers you type, plus a downloadable CSV template. No records are stored or submitted.</td></tr>
 <tr><td>Email save</td><td><span class="state realNow">Real now, local only</span></td><td>Saves in this browser using localStorage. No backend is connected, nothing is sent, and no launch email can be sent from it yet.</td></tr>
 <tr><td>URL sample receipt scores</td><td><span class="state simulated">Simulated</span></td><td>The five scores from a typed URL are a labelled demo. No rival page was read to make them.</td></tr>
