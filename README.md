@@ -1,2 +1,82 @@
-# rival-receipt-hackmas
-Rival Receipt — Hackmas
+# Rival Receipt
+
+A Hackmas product concept for DoN. Paste a rival URL, get a receipt style teardown of what they charge, what they promise, where proof is missing, and three counter offers to test this week.
+
+Prototype status: local only. Demo scores are simulated and labelled. Context.dev is not connected, no credits were claimed, no key was entered, no checkout exists, nothing was deployed or submitted.
+
+## Contest facts checked 2026-12-23
+
+- Hackmas by Context.dev. Official page: https://hackmas.dev/
+- Window: 20 December 2026 18:00 UTC to 20 January 2027 18:00 UTC. Deadline for DoN: Wednesday 20 January 2027, 19:00 WAT.
+- Prize pool on the official page at check time: $70,000 across up to 15 eligible projects. First place $22,000, 15th place $1,000.
+- Solo or up to 2 teammates. One new product per team. Apps, websites and digital downloads qualify.
+- Must use Context.dev somewhere in the project. $40 in credits are offered to participants.
+- Only completed customer payments during the contest count. Upfront subscription payments count in full. Unpaid invoices and projected recurring revenue do not count.
+- No prior launches, client work, test payments, self purchases, reimbursed orders, token resale or sales arranged to inflate ranking.
+- Work or revenue before 20 December 2026 10:00 Pacific disqualifies the entry.
+- Winners are picked by verified profit, not leaderboard revenue. Refunds and chargebacks are subtracted once, then advertising and marketing, direct product costs and payment processing fees are deducted. Shared or fixed expenses are ignored.
+- Verification: add a TrustMRR link through Edit your product on the leaderboard, keep a separate product ID or checkout link, export transactions with order IDs, dates, currencies, amounts, refunds, chargebacks and fees, keep marketing and delivery cost records, redact customer details, submit privately with product URL and launch history. Never share passwords or API keys.
+
+## Why this product
+
+Judging is profit. That changes the build order. Distribution and price come before feature depth.
+
+Rival Receipt sells a finished answer, not a dashboard to learn. One rival in, one receipt out. The receipt format is the demo, the shareable artifact and the sales page proof in one object. A founder can post their receipt, an agency can send it to a client, a store owner can act on it the same day.
+
+Pricing is built for the contest window:
+
+- Sample Receipt: $0, five scores and a verdict.
+- Full Receipt: $29 once. Exact prices, proof gaps, screenshots, brand sheet, five post hooks, one outreach script.
+- Founding Watch: $99 per year upfront for ten receipts and a weekly rival price watch. Price rises $10 after every 5 real sales, capped at $149. Upfront annual payment counts in full under the official rules.
+
+Honest revenue path: no audience is assumed. First sales must come from direct outreach with a free sample made for a named niche, plus daily build in public posts from @ArchonDigital2. Ten Full Receipt sales is $290 gross before fees and refunds. That is a real start, not a win claim. A top 15 finish needs far more, likely a mix of Founding Watch upfront sales and repeat Full Receipt volume with near zero ad spend, because ads reduce verified profit. Paid ads only make sense after a sample to paid conversion rate is proven and the profit per sale still clears the ad cost.
+
+## Context.dev plan
+
+Docs checked: https://docs.context.dev/account/credits and the Context.dev llms index at https://www.context.dev/llms.txt
+
+Planned server side calls, after DoN claims credits and approves deploy:
+
+1. Map URLs: GET /v1/web/urls, 1 credit, to find pricing and offer pages.
+2. Scrape Anything: POST /v1/web/scrape, 1 credit per page, Markdown plus structured fields for home and pricing pages.
+3. Brand: POST /v1/brand, 10 credits including styleguide, for logo, colours and brand cues.
+4. Monitor: POST /v1/monitors, 1 credit per page or sitemap run, for the weekly watch.
+
+That is about 13 credits for a first full receipt and 1 credit per weekly watch run, before caching. Cache by host and page hash. Never call Context.dev from the browser. Never accept a visitor key. The stub in api/context-receipt.js returns 501 in prototype mode.
+
+Free tier note from docs at check time: free organizations receive 1,000 credits monthly. Verify current terms before relying on that. The $40 Hackmas credits still need DoN to claim them through the official route.
+
+## Run locally
+
+Open index.html in a browser, or serve the folder:
+
+    python3 -m http.server 8000
+
+Then visit http://localhost:8000
+
+## Tests
+
+    node --test tests/core.test.mjs
+
+Tests cover URL handling, deterministic demo receipts, the Hackmas profit formula, the founding price ramp, proof CSV fields, the credit plan, and a scan for em dashes and key like strings.
+
+## Files
+
+- index.html, styles.css, app.js: mobile first product page with sample receipt, pricing and profit ledger.
+- core.js: pure logic shared by page and tests.
+- api/context-receipt.js: server stub. No live call, no key.
+- tests/core.test.mjs: test suite.
+- RESEARCH.md, IDEAS.md, LESSONS.md, CHANGELOG.md: research and decisions.
+- screenshots/: prototype screenshots.
+
+## Launch checklist, in order
+
+1. DoN confirms this is the one Hackmas product. One product per team.
+2. Claim $40 Context.dev credits through the official Hackmas route.
+3. Implement server calls, cache, rate limits and abuse controls.
+4. Deploy, connect one separate checkout product, connect TrustMRR.
+5. Add the TrustMRR link on the Hackmas leaderboard.
+6. Post one public sample receipt a day. DM 20 named prospects with a niche sample. Track every cost from sale one.
+7. Export proof records weekly, not at the deadline.
+
+No spending, KYC, payment setup or submission was done in this prototype step.

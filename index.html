@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rival Receipt. See what your rival charges, promises and misses.</title>
+<meta name="description" content="Paste a rival URL. Get a receipt style teardown with prices, proof gaps and three counter offers you can ship this week.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><a class="brand" href="#top" aria-label="Rival Receipt home">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+<span>Rival Receipt</span></a>
+<nav><a href="#receipt">Sample</a><a href="#pricing">Pricing</a><a href="#proof">Profit proof</a></nav></header>
+
+<main id="top">
+<section class="hero">
+<p class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Built for Hackmas. Powered by Context.dev in production.</p>
+<h1>Your rival left a receipt.<br><em>Read it before you price.</em></h1>
+<p class="lead">Paste one rival URL. Rival Receipt reads their public pages and prints what they charge, what they promise, where proof is missing, and three counter offers you can ship this week.</p>
+
+<form id="gen" class="gen">
+<label for="url">Rival website</label>
+<div class="row"><input id="url" inputmode="url" autocomplete="url" placeholder="rivalstore.com" value="example-rival.com">
+<select id="cat" aria-label="Category"><option value="saas">Software</option><option value="store">Online store</option><option value="agency">Agency</option><option value="creator">Creator offer</option></select></div>
+<button type="submit">Print my free sample receipt
+<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<p class="fine" id="genMsg">Demo mode. Sample scores are simulated until the Context.dev key is connected on the server. No key is entered here.</p>
+</form>
+<ul class="ticks">
+<li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Public pages only</li>
+<li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Price and proof gaps</li>
+<li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Counter offer pack</li>
+</ul>
+</section>
+
+<section id="receipt" class="receiptWrap" aria-live="polite">
+<div class="receipt" id="receiptCard">
+<div class="rHead"><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Sample teardown. Demo data.</small></div>
+<div class="score"><div><span>Rival strength</span><strong id="rTotal">0</strong><small>/ 100</small></div>
+<p id="rVerdict"></p></div>
+<div id="rRows"></div>
+<div class="rFoot"><h3>Three counter offers to test</h3><ol id="rAngles"></ol>
+<p>Full receipt adds exact prices found, page screenshots, brand colours, five post hooks and one outreach script.</p>
+<div class="barcode" aria-hidden="true"></div><small>Thank you. Price with proof.</small></div>
+</div>
+</section>
+
+<section class="how"><h2>How the live version works</h2>
+<div class="cards">
+<article><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><h3>1. Map the site</h3><p>Context.dev maps public URLs so pricing, offer and proof pages are not missed.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><h3>2. Scrape the pages</h3><p>Home and pricing pages become clean Markdown and structured fields on the server.</p></article>
+<article><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><h3>3. Read the brand</h3><p>Brand lookup adds logo, colours and style cues, so the receipt looks like the rival.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 20a2 2 0 0 0 4 0"/></svg><h3>4. Watch for moves</h3><p>A weekly monitor flags price or offer changes. Quiet weeks stay quiet.</p></article>
+</div></section>
+
+<section id="pricing" class="pricing"><h2>Pay once. Use it this week.</h2>
+<p class="sub">Upfront pricing fits a 30 day contest and a real buyer. No fake countdown. Founding price rises only after real sales.</p>
+<div class="plans">
+<article><h3>Sample Receipt</h3><p class="price">$0</p><ul><li>One rival, five scores</li><li>Verdict and counter angles</li><li>No card</li></ul><a href="#receipt">See sample</a></article>
+<article class="hot"><span class="tag">Start here</span><h3>Full Receipt</h3><p class="price">$29 <small>once</small></p><ul><li>Exact prices and proof gaps</li><li>Screenshots and brand sheet</li><li>Five post hooks, one outreach script</li><li>Delivered as a shareable page and PDF</li></ul><button data-buy="Full Receipt $29">Join launch list</button></article>
+<article><h3>Founding Watch</h3><p class="price" id="foundPrice">$99 <small>/ year upfront</small></p><ul><li>Ten full receipts</li><li>Weekly rival price watch</li><li>Change alerts with source links</li><li>Price rises $10 after every 5 sales, cap $149</li></ul><button data-buy="Founding Watch">Join launch list</button></article>
+</div><p class="fine" id="buyMsg">Prototype only. No checkout is connected and no payment is taken on this page.</p></section>
+
+<section id="proof" class="proof"><h2>Profit proof, built in from sale one</h2>
+<p class="sub">Hackmas ranks verified profit, not revenue. This ledger mirrors the official formula so launch day records are clean.</p>
+<form id="ledger" class="ledger">
+<label>Gross completed payments $<input name="gross" type="number" min="0" step="0.01" value="290"></label>
+<label>Refunds $<input name="refunds" type="number" min="0" step="0.01" value="29"></label>
+<label>Chargebacks $<input name="chargebacks" type="number" min="0" step="0.01" value="0"></label>
+<label>Payment fees $<input name="fees" type="number" min="0" step="0.01" value="12.40"></label>
+<label>Ads and marketing $<input name="ads" type="number" min="0" step="0.01" value="0"></label>
+<label>Direct delivery costs $<input name="delivery" type="number" min="0" step="0.01" value="6"></label>
+<button type="submit">Calculate verified profit</button>
+</form>
+<div class="result" id="ledgerOut" aria-live="polite"></div>
+<ul class="check">
+<li>Separate product ID and checkout link for this product only.</li>
+<li>Export order ID, date, currency, amount, refunds, chargebacks and fees.</li>
+<li>Keep marketing and delivery cost records. Redact customer details.</li>
+<li>Add the TrustMRR link on the Hackmas leaderboard when live.</li>
+<li>Never share passwords or API keys with judges.</li>
+</ul>
+<button id="csvBtn" class="ghost">Download proof CSV template</button>
+</section>
+
+<section class="launch"><h2>Launch plan for DoN</h2>
+<ol><li>Claim the $40 Context.dev credits and connect the key on the server only.</li>
+<li>Deploy, connect one checkout product, connect TrustMRR.</li>
+<li>Post one real rival receipt a day on X as @ArchonDigital2, with permission or public sample brands.</li>
+<li>DM 20 indie founders and store owners a free sample made for their niche. No spam blast.</li>
+<li>Sell Full Receipt first. Upsell Founding Watch after delivery.</li></ol>
+<p class="fine">Deadline: Wednesday 20 January 2027, 19:00 WAT. Only completed payments in the contest window count.</p></section>
+</main>
+<footer>Rival Receipt. A new Hackmas product concept. Demo data is labelled. Public page data only.</footer>
+<a class="sticky" href="#pricing">Get the full receipt. $29 once.</a>
+<script type="module" src="app.js"></script>
+</body></html>
