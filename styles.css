@@ -457,3 +457,11 @@ mark.hl{border-radius:4px;padding:0 2px;color:inherit}
 .proofState li strong{color:#17130c}
 @media(max-width:900px){.proofStateGrid{grid-template-columns:1fr}}
 @media(max-width:480px){.proofState{padding:18px;border-radius:18px}}
+
+/* Menu button icon: hamburger lines when closed, X when open.
+   Keyed off aria-expanded, which setMenu updates on every open and
+   close path, so the icon always matches the menu state. Same svg
+   box either way, so nothing shifts. */
+.burger .burger-x{display:none}
+.burger[aria-expanded="true"] .burger-lines{display:none}
+.burger[aria-expanded="true"] .burger-x{display:block}

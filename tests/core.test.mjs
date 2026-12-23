@@ -906,3 +906,22 @@ test("proof section keeps the menu words only", () => {
     assert.ok(menu.includes('class="menuWord">' + word), word);
   }
 });
+
+test("menu button shows X when open and hamburger lines when closed", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(html, /id="burger"[^>]*aria-label="Open menu" aria-expanded="false"/);
+  assert.match(html, /class="burger-lines" d="M4 7h16M4 12h16M4 17h10"\/>/);
+  assert.match(html, /class="burger-x" d="M6 6l12 12M18 6L6 18"\/>/);
+  assert.match(css, /\.burger \.burger-x\{display:none\}/);
+  assert.match(css, /\.burger\[aria-expanded="true"\] \.burger-lines\{display:none\}/);
+  assert.match(css, /\.burger\[aria-expanded="true"\] \.burger-x\{display:block\}/);
+  // setMenu is the single place that flips aria-expanded and the label,
+  // and every close path goes through it, so the icon reverts with it.
+  assert.match(html, /b\.setAttribute\('aria-expanded',String\(open\)\)/);
+  assert.match(html, /b\.setAttribute\('aria-label',open\?'Close menu':'Open menu'\)/);
+  assert.match(html, /setMenu\(m\.hidden\)/);
+  assert.match(html, /a\.addEventListener\('click',function\(\)\{setMenu\(false\);\}\)/);
+  assert.match(html, /e\.key==='Escape'&&!m\.hidden/);
+  assert.match(html, /!m\.contains\(e\.target\)&&!b\.contains\(e\.target\)/);
+});

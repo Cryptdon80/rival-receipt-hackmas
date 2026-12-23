@@ -100,3 +100,6 @@ No spending, KYC, payment setup or submission was done in this prototype step.
 - The What is real table gained matching Real now rows for the battlecard and receipt CSV and the change diff between two pastes.
 - Menu unchanged, words only with small arrows.
 - Tests 43 passing. Not deployed.
+
+## Menu button X state, 2026-12-23
+The mobile menu button now shows hamburger lines when the menu is closed and a clear X when it is open, in the same button and svg box so nothing shifts. The icon is keyed off aria-expanded, which setMenu updates on every open and close path (button tap, link tap, Escape, outside tap), and the label flips between Open menu and Close menu. Menu stays words only with small arrows, half page width, no top chips. Tests 44 passing. Phone proof in screenshots/menu-x-open-390.png. Not deployed.
