@@ -1,12 +1,13 @@
-import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, profitCalc, foundingPrice, proofCsv } from "./core.js";
+import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv } from "./core.js";
 const $ = (s) => document.querySelector(s);
 let current = { host: "example-rival.com", cat: "saas" };
 let choice = null;
 
 function rowHtml(x) {
   const score = clampScore(x.score);
-  return `<div class="rRow"><div class="rRowTop"><span>${x.label}</span><span>${score}</span></div>
-     <div class="bar" role="img" aria-label="${x.label} score ${score} out of 100"><i style="width:${barWidthPercent(score)}%"></i></div><p>${x.note}</p></div>`;
+  // Fill width is the score itself as a percent of the 0 to 100 track.
+  return `<div class="rRow"><div class="rRowTop"><span>${x.label}</span><span>${score} / 100</span></div>
+     <div class="bar" role="meter" aria-label="${x.label} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}" data-score="${score}"><i style="width:${barWidthPercent(score)}%"></i></div><p>${x.note}</p></div>`;
 }
 
 // Free sample only: five scores plus the verdict. Full content is gated.
@@ -15,6 +16,7 @@ function renderSample(host, cat) {
   $("#rHost").textContent = r.host;
   $("#rTotal").textContent = clampScore(r.total);
   $("#rVerdict").textContent = r.verdict;
+  $("#rMean").textContent = "Rival strength is the arithmetic mean: " + meanEquation(r.rows);
   $("#rRows").innerHTML = r.rows.map(rowHtml).join("");
   $("#gateMsg").textContent = receiptGate(choice).message;
 }
@@ -27,6 +29,7 @@ function renderFull() {
   $("#fHost").textContent = r.host;
   $("#fTotal").textContent = clampScore(r.total);
   $("#fVerdict").textContent = r.verdict;
+  $("#fMean").textContent = "Rival strength is the arithmetic mean: " + meanEquation(r.rows);
   $("#fRows").innerHTML = r.rows.map(rowHtml).join("");
   $("#fSections").innerHTML = r.sections.filter(s => s.id !== "scores").map(s =>
     `<div class="fSection"><h3>${s.title}</h3>` +
@@ -63,6 +66,53 @@ document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click"
     document.querySelector("#receipt").scrollIntoView({ behavior: "smooth" });
   }
 }));
+
+// Email capture: localStorage only. No backend is connected, nothing is
+// fetched or sent, and the page copy says so. The owner cannot see it.
+const emailInput = $("#email"), emailMsg = $("#emailMsg"), emailRemove = $("#emailRemove");
+function readSavedEmail() {
+  try {
+    const raw = localStorage.getItem(EMAIL_STORAGE_KEY);
+    if (!raw) return null;
+    const rec = JSON.parse(raw);
+    return rec && rec.email ? rec : null;
+  } catch { return null; }
+}
+function showSavedEmail(rec) {
+  if (rec) {
+    emailInput.value = rec.email;
+    emailRemove.hidden = false;
+    emailMsg.textContent = "Saved on this device only: " + rec.email +
+      (rec.plan ? " (plan interest: " + rec.plan + ")" : "") +
+      ". No backend is connected, so it was not sent anywhere and no launch email can be sent from it yet.";
+  } else {
+    emailRemove.hidden = true;
+    emailMsg.textContent = "";
+  }
+}
+showSavedEmail(readSavedEmail());
+$("#emailForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const rec = emailCaptureRecord(emailInput.value, { plan: choice, host: current.host });
+  if (!rec) {
+    emailMsg.textContent = "Enter a valid email address, for example you@example.com. Nothing was saved.";
+    emailInput.focus();
+    return;
+  }
+  try {
+    localStorage.setItem(EMAIL_STORAGE_KEY, JSON.stringify(rec));
+  } catch {
+    emailMsg.textContent = "This browser blocked local storage, so nothing was saved. No backend is connected, so there is no other copy.";
+    return;
+  }
+  showSavedEmail(rec);
+});
+emailRemove.addEventListener("click", () => {
+  try { localStorage.removeItem(EMAIL_STORAGE_KEY); } catch { /* nothing stored */ }
+  emailInput.value = "";
+  showSavedEmail(null);
+  emailMsg.textContent = "Removed from this device. It was never sent anywhere, so there is nothing else to delete.";
+});
 
 $("#downloadBtn").addEventListener("click", () => {
   if (!receiptGate(choice).fullPreview) return;

@@ -8,13 +8,21 @@
 <header class="top"><a class="brand" href="#top" aria-label="Rival Receipt home">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
 <span>Rival Receipt</span></a>
-<button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></header>
 <nav class="menu" id="menu" aria-label="Site menu" hidden>
-<a href="#receipt">Sample receipt <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
-<a href="#pricing">Pricing <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
-<a href="#proof">Profit proof <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
-<a href="#top">Print a receipt <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
+<div class="menuTop">
+<label class="menuSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="menuSearch" type="search" placeholder="Search menu" aria-label="Search menu" autocomplete="off"></label>
+<div class="menuActions">
+<a href="#top">Print</a><a href="#pricing">Pricing</a><a href="#notify">Save email</a>
+</div>
+<p class="menuNoResults" id="menuNoResults" hidden>No menu items match.</p>
+</div>
+<a class="menuItem" href="#receipt" data-search="sample receipt scores verdict"><span class="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="menuWord">Sample receipt</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a class="menuItem" href="#pricing" data-search="pricing price cost full founding watch"><span class="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/></svg></span><span class="menuWord">Pricing</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a class="menuItem" href="#notify" data-search="launch note email save notify checkout"><span class="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><span class="menuWord">Launch note</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a class="menuItem" href="#proof" data-search="profit proof ledger csv hackmas"><span class="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span class="menuWord">Profit proof</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<a class="menuItem" href="#top" data-search="print receipt rival url start"><span class="menuIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 13h10v8H7z"/></svg></span><span class="menuWord">Print a receipt</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
 </nav>
+<button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></header>
 
 <main id="top">
 <section class="hero pinned">
@@ -46,14 +54,31 @@
 <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Price and proof gaps</li>
 <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Counter offer pack</li>
 </ul>
-<div class="chips">
+<div class="marquee" aria-label="What a rival check needs and returns">
+<div class="marqueeTrack">
+<div class="chips marqueeGroup">
 <span><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg> Needs 1 URL</span>
-<span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Does teardown</span>
+<span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Prints 5 scores</span>
 <span><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg> You get 3 counters</span>
+<span class="modelChip"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg> rule based scores</span>
+<span>Context.dev planned <b>not connected</b></span>
+<span>Public pages <b>only</b></span>
+<span>Sample scores <b>simulated</b></span>
+<span>Price and <b>proof gaps</b></span>
 </div>
-<div class="chips modelChips"><span class="modelChip"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg> rule based scores</span>
-<span>Context.dev planned <b>not connected</b></span><span>Public pages <b>only</b></span></div>
-<p class="jobsLine">1 sample &nbsp; on time 100% &nbsp; 2 minutes</p>
+<div class="chips marqueeGroup" aria-hidden="true">
+<span><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg> Needs 1 URL</span>
+<span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Prints 5 scores</span>
+<span><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg> You get 3 counters</span>
+<span class="modelChip"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg> rule based scores</span>
+<span>Context.dev planned <b>not connected</b></span>
+<span>Public pages <b>only</b></span>
+<span>Sample scores <b>simulated</b></span>
+<span>Price and <b>proof gaps</b></span>
+</div>
+</div>
+</div>
+<p class="jobsLine">Rival checks today: 1 sample on this page &nbsp; simulated scores &nbsp; no live jobs yet</p>
 </section>
 
 <section id="receipt" class="receiptWrap" aria-live="polite">
@@ -61,11 +86,15 @@
 <div class="rHead"><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Free sample. Simulated demo scores. Not live Context.dev data.</small></div>
 <div class="score"><img class="rivalThumb" src="assets/rival-storefront.jpg" alt="Sample rival storefront preview" loading="lazy"><div><span>Rival strength</span><strong id="rTotal">0</strong><small>/ 100</small></div>
 <p id="rVerdict"></p></div>
+<div class="barScale"><div class="scaleTicks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+<p class="scaleNote">Bar scale 0 to 100. Fill length equals the score as a percent of the full track, so 50 fills half.</p>
+<p class="meanLine" id="rMean"></p></div>
 <div id="rRows"></div>
 <div class="rFoot"><h3>Full receipt is gated</h3>
 <p>The free sample ends here: five scores and the verdict. The full receipt adds exact prices found, proof gaps, page screenshots, a brand sheet, three counter offers, five post hooks and one outreach script.</p>
 <p class="fine" id="gateMsg">Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Checkout is not live yet, so no payment is taken here. Connecting checkout is an owner step.</p>
 <a class="gateBtn" href="#pricing">Choose pricing to unlock the preview</a>
+<a class="gateAlt" href="#notify">Save your email for launch. Local only, no backend yet</a>
 <div class="barcode" aria-hidden="true"></div><small>Thank you. Price with proof.</small></div>
 </div>
 </section>
@@ -75,6 +104,9 @@
 <div class="rHead"><span>FULL RIVAL RECEIPT</span><strong id="fHost">example-rival.com</strong><small>Demo delivery preview. Simulated scores. Context.dev is not connected and credits have not been claimed.</small></div>
 <div class="score"><img class="rivalThumb" src="assets/rival-checkout.jpg" alt="Sample rival checkout preview" loading="lazy"><div><span>Rival strength</span><strong id="fTotal">0</strong><small>/ 100</small></div>
 <p id="fVerdict"></p></div>
+<div class="barScale"><div class="scaleTicks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+<p class="scaleNote">Bar scale 0 to 100. Fill length equals the score as a percent of the full track, so 50 fills half.</p>
+<p class="meanLine" id="fMean"></p></div>
 <div id="fRows"></div>
 <div id="fSections"></div>
 <div class="rFoot">
@@ -101,6 +133,17 @@
 <article class="hot"><span class="tag">Start here</span><img class="planImg" src="assets/rival-checkout.jpg" alt="Customer paying at checkout" loading="lazy"><h3>Full Receipt</h3><p class="price">$29 <small>once</small></p><ul><li>Exact prices and proof gaps</li><li>Screenshots and brand sheet</li><li>Five post hooks, one outreach script</li><li>Delivered as a shareable page and PDF</li></ul><button data-plan="full" type="button">Choose Full Receipt. Preview delivery</button></article>
 <article><img class="planImg" src="assets/rival-analytics.jpg" alt="Analytics dashboard for weekly watching" loading="lazy"><h3>Founding Watch</h3><p class="price" id="foundPrice">$99 <small>/ year upfront</small></p><ul><li>Ten full receipts</li><li>Weekly rival price watch</li><li>Change alerts with source links</li><li>Price rises $10 after every 5 sales, cap $149</li></ul><button data-plan="founding" type="button">Choose Founding Watch. Preview delivery</button></article>
 </div><p class="fine" id="buyMsg">Checkout is not live yet and no payment is taken on this page. Choosing a paid plan opens a labelled demo preview of full receipt delivery. Connecting checkout is an owner step.</p></section>
+
+<section id="notify" class="notify"><h2>Want the full receipt when checkout opens?</h2>
+<p class="sub">Save your email here and it stays on this device. That is the whole feature for now.</p>
+<form id="emailForm" class="emailForm" novalidate>
+<label for="email">Email address</label>
+<div class="emailRow"><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+<button type="submit">Save on this device</button></div>
+<p class="fine" id="emailHonest">Honest note: no backend is connected. This form does not send your email anywhere, does not join a mailing list, and we cannot see it or email you from it. It only saves the address in this browser using localStorage, so it is still here when you come back on this device. Connecting a real email backend is an owner step.</p>
+<p class="emailMsg" id="emailMsg" aria-live="polite"></p>
+<button id="emailRemove" type="button" class="ghostBtn" hidden>Remove saved email from this device</button>
+</form></section>
 
 <section id="proof" class="proof"><h2>Profit proof, built in from sale one</h2>
 <p class="sub">Hackmas ranks verified profit, not revenue. This ledger mirrors the official formula so launch day records are clean.</p>
@@ -142,7 +185,17 @@
     b.setAttribute('aria-label',open?'Close menu':'Open menu');
     document.body.classList.toggle('menuOpen',open);
   }
-  b.addEventListener('click',function(){setMenu(m.hidden);});
+  var search=document.getElementById('menuSearch'),items=m.querySelectorAll('.menuItem'),none=document.getElementById('menuNoResults');
+  function filterMenu(){
+    var q=search.value.trim().toLowerCase(),shown=0;
+    items.forEach(function(a){
+      var hit=!q||a.textContent.toLowerCase().indexOf(q)>-1||(a.dataset.search||'').indexOf(q)>-1;
+      a.hidden=!hit;if(hit)shown++;
+    });
+    none.hidden=shown>0;
+  }
+  search.addEventListener('input',filterMenu);
+  b.addEventListener('click',function(){setMenu(m.hidden);if(!m.hidden){search.value='';filterMenu();}});
   m.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setMenu(false);});});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){setMenu(false);b.focus();}});
   document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))setMenu(false);});

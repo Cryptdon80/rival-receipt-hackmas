@@ -4,6 +4,10 @@ A Hackmas product concept for DoN. Paste a rival URL, get a receipt style teardo
 
 Prototype status: local only. Demo scores are simulated and labelled. Context.dev is not connected, credits have not been claimed, no key was entered, checkout is not live, no payment is taken, nothing was deployed or submitted. Choosing a paid plan only previews full receipt delivery. Connecting checkout and Context.dev are owner steps.
 
+Score bars use a correct arithmetic scale: the track is 0 to 100 with ticks at 0, 25, 50, 75 and 100, and the fill length equals the score as a percent of the full track, so 50 fills exactly half. Rival strength is the arithmetic mean of the five scores, and the equation is printed on the receipt.
+
+The email capture CTA has no backend. It does not send the address anywhere, does not join a mailing list, and the owner cannot see it. It only saves the address in the visitor's own browser using localStorage, with a remove button, and the page copy says exactly that. Connecting a real email backend is an owner step.
+
 ## Contest facts checked 2026-12-23
 
 - Hackmas by Context.dev. Official page: https://hackmas.dev/
@@ -58,7 +62,7 @@ Then visit http://localhost:8000
 
     node --test tests/core.test.mjs
 
-Tests cover URL handling, deterministic demo receipts, score clamping and bar widths, the pricing gate, full receipt sections and printable export, honest Context.dev wording, the Hackmas profit formula, the founding price ramp, proof CSV fields, the credit plan, and a scan for em dashes and key like strings.
+Hero chips run as a seamless marquee (two identical groups, -50% loop, pause on hover) and stop under prefers-reduced-motion, where they wrap static. The jobs line reads as an honest sample count, not live stats. Tests cover the marquee, reduced motion and honest jobs line, URL handling, deterministic demo receipts, score clamping and bar widths, arithmetic bar scale and mean total, email capture validation and localStorage only storage with no sending, desktop inline menu and mobile burger dropdown, the pricing gate, full receipt sections and printable export, honest Context.dev wording, the Hackmas profit formula, the founding price ramp, proof CSV fields, the credit plan, and a scan for em dashes and key like strings.
 
 ## Files
 

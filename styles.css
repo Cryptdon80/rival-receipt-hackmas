@@ -26,7 +26,7 @@ button:hover,.plans a:hover{background:#e4572e}.fine{font-size:.86rem;color:#6b7
 .ghost{background:#fff;color:#14213d;border:1.5px solid #14213d;width:auto}.launch ol{font-size:1.05rem;padding-left:22px}footer{padding:28px 18px 10px;text-align:center;color:#6b7280}
 .sticky{position:fixed;left:14px;right:14px;bottom:14px;z-index:6;box-shadow:0 16px 36px rgba(20,33,61,.28);background:#e4572e;width:auto}
 @media(min-width:760px){.row{grid-template-columns:1fr 210px}.cards{grid-template-columns:repeat(4,1fr)}.plans{grid-template-columns:repeat(3,1fr)}.ledger{grid-template-columns:repeat(3,1fr)}.ledger button{grid-column:span 3}body{padding-bottom:0}.sticky{display:none}nav{gap:22px}}
-@media(max-width:430px){nav a:nth-child(2){display:none}.score{grid-template-columns:105px 1fr}}
+@media(max-width:430px){.score{grid-template-columns:105px 1fr}}
 
 [hidden]{display:none!important}
 .gateBtn{display:inline-flex;justify-content:center;align-items:center;width:100%;margin-top:12px;padding:15px 18px;border-radius:13px;background:#e4572e;color:#fff;font-weight:900;text-decoration:none}
@@ -123,3 +123,103 @@ body{padding-bottom:0}
 .plans button{margin-top:auto;min-height:52px}
 @media(min-width:760px){.plans{grid-auto-rows:1fr}}
 .plans{grid-auto-rows:1fr}
+
+/* Arithmetic bars: 0 to 100 track, fill width equals score percent.
+   Quarter ticks sit over track and fill so length can be read off. */
+.bar{position:relative}
+.bar i{position:relative;z-index:1}
+.bar:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background-image:
+linear-gradient(90deg,transparent calc(25% - 1px),rgba(20,33,61,.35) calc(25% - 1px),rgba(20,33,61,.35) calc(25% + 1px),transparent calc(25% + 1px)),
+linear-gradient(90deg,transparent calc(50% - 1px),rgba(20,33,61,.35) calc(50% - 1px),rgba(20,33,61,.35) calc(50% + 1px),transparent calc(50% + 1px)),
+linear-gradient(90deg,transparent calc(75% - 1px),rgba(20,33,61,.35) calc(75% - 1px),rgba(20,33,61,.35) calc(75% + 1px),transparent calc(75% + 1px))}
+.barScale{padding:14px 0 4px;border-bottom:2px dashed #cbbfa3}
+.scaleTicks{position:relative;height:18px;font-size:.75rem;font-weight:800;color:#6b7280}
+.scaleTicks span{position:absolute;transform:translateX(-50%)}
+.scaleTicks span:nth-child(1){left:0;transform:none}
+.scaleTicks span:nth-child(2){left:25%}
+.scaleTicks span:nth-child(3){left:50%}
+.scaleTicks span:nth-child(4){left:75%}
+.scaleTicks span:nth-child(5){left:100%;transform:translateX(-100%)}
+.scaleNote{margin:2px 0;color:#4b5563;font-size:.85rem}
+.meanLine{margin:6px 0 10px;font-weight:800;font-size:.88rem;overflow-wrap:anywhere}
+.gateAlt{display:block;text-align:center;margin-top:12px;color:#b23c17;font-weight:850}
+
+/* Email capture CTA: localStorage only, no backend. */
+.notify{position:relative;background:#f3ead9;border-radius:30px;padding:22px 20px 26px;margin:34px 0;box-shadow:0 24px 50px rgba(0,0,0,.4);transform:rotate(.4deg)}
+.notify:before{content:"";position:absolute;top:-11px;left:50%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#e23b2e 65%);box-shadow:0 4px 8px rgba(0,0,0,.4);z-index:3}
+.emailForm{background:#fdfaf2;border:1px solid #ddd0b8;border-radius:20px;padding:18px;margin-top:16px}
+.emailForm label{font-weight:850}
+.emailRow{display:grid;gap:10px;margin:10px 0}
+.emailMsg{font-weight:750;color:#177245;min-height:1.4em;overflow-wrap:anywhere}
+#emailRemove{width:auto}
+@media(min-width:760px){.notify{padding:34px}.emailRow{grid-template-columns:1fr 230px}}
+
+/* Desktop menu: inline links in the header, no burger, no floating panel.
+   The hidden attribute only governs the mobile dropdown. */
+.top{gap:18px}
+.burger{margin-left:auto}
+@media(min-width:860px){
+  .burger{display:none!important}
+  .menu,.menu[hidden]{display:flex!important;position:static;width:auto;margin:0 0 0 auto;padding:0;background:transparent;box-shadow:none;gap:4px;align-items:center}
+  .menu a{display:inline-flex;max-width:none;padding:9px 12px;border:0;border-radius:99px;color:#f3ead9;font-size:.92rem;white-space:nowrap}
+  .menu a svg{display:none}
+  .menu a:hover{background:rgba(255,255,255,.12);color:#fff}
+  .menu a:last-child{background:#ffd23f;color:#17130c}
+  .menu a:last-child:hover{background:#ffdc66;color:#17130c}
+  .hero.pinned{margin-top:48px}
+}
+/* Mobile dropdown stacks its links; anchor targets clear the sticky header. */
+@media(max-width:859px){
+  .menu{flex-direction:column;align-items:stretch;gap:0}
+  .menu a{width:100%}
+}
+section[id],main[id]{scroll-margin-top:86px}
+
+/* Clean list menu: search and quick actions on top, modern icon left,
+   word, chevron right. Rival cream and ink colours, no copied branding. */
+@media(max-width:859px){
+  .menu{width:clamp(232px,60vw,330px);padding:12px;background:#fdfaf2;border-radius:22px}
+  .menuTop{display:block;padding:2px 2px 10px;border-bottom:1px solid #e9dfc9;margin-bottom:6px}
+  .menuSearch{display:flex;align-items:center;gap:8px;background:#f3ead9;border:1px solid #e3d8c3;border-radius:99px;padding:0 12px}
+  .menuSearch svg{width:17px;height:17px;color:#8a7f68;flex:none}
+  .menuSearch input{border:0;background:transparent;padding:11px 0;font-size:.95rem;border-radius:0}
+  .menuSearch input:focus{outline:none}
+  .menuSearch:focus-within{border-color:#e4572e;background:#fff}
+  .menuActions{display:flex;gap:6px;margin-top:10px}
+  .menuActions a{flex:1;justify-content:center;width:auto;padding:8px 4px;border:1px solid #e3d8c3;border-radius:99px;background:#fff;font-size:.82rem;font-weight:850;color:#17130c;white-space:nowrap}
+  .menuActions a:active{background:#ffd23f}
+  .menuNoResults{margin:10px 4px 2px;color:#6b7280;font-size:.88rem;font-weight:700}
+  .menuItem{display:flex;align-items:center;gap:11px;width:100%;padding:8px 6px;border:0;border-radius:14px;font-size:.95rem;font-weight:800;color:#17130c}
+  .menuItem:active,.menuItem:hover{background:#f3ead9}
+  .menuIcon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:#f3ead9;color:#b23c17}
+  .menuIcon svg{width:19px;height:19px;color:#b23c17}
+  .menuWord{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .menuChev{width:15px;height:15px;flex:none;color:#b7ab90}
+}
+@media(min-width:860px){
+  .menuTop{display:none!important}
+  .menuItem .menuIcon,.menuItem .menuChev{display:none!important}
+}
+
+/* Moving marquee chips, rentabot mechanism: one track, two identical
+   groups, translateX -50% loops seamlessly. Pauses on hover or focus. */
+.marquee{margin-top:16px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marqueeTrack{display:flex;width:max-content;animation:marqueeMove 30s linear infinite;will-change:transform}
+.marquee:hover .marqueeTrack,.marquee:focus-within .marqueeTrack{animation-play-state:paused}
+.marqueeGroup{flex:none;flex-wrap:nowrap;margin-top:0;padding-right:8px}
+.marqueeGroup span{white-space:nowrap;border-radius:99px;background:rgba(255,255,255,.55)}
+.marqueeGroup .modelChip{background:#14100a;color:#fff;border-color:#14100a;font-weight:850}
+@keyframes marqueeMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.jobsLine{overflow-wrap:anywhere}
+
+/* Reduced motion: no marquee movement, no smooth scroll, chips wrap
+   static and the aria-hidden duplicate group is hidden. */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .marquee{overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .marqueeTrack{animation:none;display:block;width:auto}
+  .marqueeGroup{flex-wrap:wrap;padding-right:0;max-width:100%}
+  .marqueeGroup[aria-hidden="true"]{display:none}
+}

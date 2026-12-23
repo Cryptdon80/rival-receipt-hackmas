@@ -34,7 +34,7 @@ export function demoReceipt(host, category = "saas") {
     { label: "Mobile checkout path", score: pick(12, 45, 50), note: "Main action visible. Form length is the risk." },
   ];
   for (const r of rows) r.score = clampScore(r.score);
-  const total = clampScore(Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length));
+  const total = meanScore(rows);
   return { host, category, rows, total, angles: ANGLES[category] || ANGLES.saas,
     verdict: total >= 70 ? "Strong rival. Win on a narrower buyer and faster proof."
       : total >= 55 ? "Beat them on clarity. Put price, proof and date above the fold."
@@ -72,8 +72,54 @@ export function clampScore(value) {
   if (!Number.isFinite(n)) return 0;
   return Math.min(100, Math.max(0, Math.round(n)));
 }
+// Correct arithmetic scale: the track is 0 to 100, so the fill length is
+// exactly the score as a percent of the full track. A score of 25 fills
+// one quarter, 50 fills half, 75 fills three quarters. No offset, no
+// minimum fill, no rescaling to the highest row.
 export function barWidthPercent(score) {
   return clampScore(score);
+}
+export const BAR_SCALE_TICKS = [0, 25, 50, 75, 100];
+// The headline total is the plain arithmetic mean of the five scores,
+// rounded to a whole number and clamped to the same 0 to 100 scale.
+export function meanScore(rows) {
+  const scores = (Array.isArray(rows) ? rows : []).map(r => clampScore(r && r.score));
+  if (!scores.length) return 0;
+  return clampScore(Math.round(scores.reduce((a, s) => a + s, 0) / scores.length));
+}
+export function meanEquation(rows) {
+  const scores = (Array.isArray(rows) ? rows : []).map(r => clampScore(r && r.score));
+  if (!scores.length) return "0 / 100";
+  return "(" + scores.join(" + ") + ") / " + scores.length + " = " + meanScore(rows) + " / 100";
+}
+
+// Email capture. There is no backend: nothing is sent anywhere, no mailing
+// list is joined, and the owner cannot see the address. The only storage
+// is localStorage in the visitor's own browser, and the copy on the page
+// says exactly that.
+export const EMAIL_STORAGE_KEY = "rival-receipt-email-capture-v1";
+export const EMAIL_BACKEND_CONNECTED = false;
+export function normalizeEmail(input) {
+  const email = String(input || "").trim().toLowerCase();
+  if (!email || email.length > 254) return null;
+  // One @, a dotted domain, no spaces. Deliberately simple and strict.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return null;
+  const [local, domain] = email.split("@");
+  if (!local || local.startsWith(".") || local.endsWith(".") || email.includes("..") || domain.startsWith("-") || domain.endsWith("-") || domain.startsWith(".") || domain.endsWith(".")) return null;
+  return email;
+}
+export function emailCaptureRecord(input, { plan = null, host = null, now = null } = {}) {
+  const email = normalizeEmail(input);
+  if (!email) return null;
+  return {
+    email,
+    plan: ["sample", "full", "founding"].includes(plan) ? plan : null,
+    host: host ? String(host) : null,
+    savedAt: now ? String(now) : new Date().toISOString(),
+    storage: "localStorage only",
+    backendConnected: EMAIL_BACKEND_CONNECTED,
+    sentAnywhere: false,
+  };
 }
 
 // Pricing gate. The free sample is five scores plus the verdict only.
@@ -135,8 +181,11 @@ const escHtml = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", 
 // Self contained HTML with inline styles, no scripts, no external assets.
 export function fullReceiptHtml(receipt) {
   const rows = receipt.rows.map(r =>
-    `<div class="row"><div class="top"><span>${escHtml(r.label)}</span><span>${clampScore(r.score)}</span></div>` +
-    `<div class="bar"><i style="width:${barWidthPercent(r.score)}%"></i></div><p>${escHtml(r.note)}</p></div>`).join("");
+    `<div class="row"><div class="top"><span>${escHtml(r.label)}</span><span>${clampScore(r.score)} / 100</span></div>` +
+    `<div class="bar" role="meter" aria-label="${escHtml(r.label)} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${clampScore(r.score)}"><i style="width:${barWidthPercent(r.score)}%"></i></div><p>${escHtml(r.note)}</p></div>`).join("");
+  const scale = `<div class="scale" aria-hidden="true">${BAR_SCALE_TICKS.map(t => `<span>${t}</span>`).join("")}</div>` +
+    `<p class="note">Bar scale 0 to 100. Fill length equals the score as a percent of the full track.</p>` +
+    `<p class="note">Rival strength is the arithmetic mean: ${escHtml(meanEquation(receipt.rows))}</p>`;
   const sections = receipt.sections.filter(s => s.id !== "scores").map(s =>
     `<section><h2>${escHtml(s.title)}</h2>` +
     (s.items ? "<ol>" + s.items.map(i => `<li>${escHtml(i)}</li>`).join("") + "</ol>" : `<p>${escHtml(s.body)}</p>`) +
@@ -151,12 +200,13 @@ export function fullReceiptHtml(receipt) {
     `.total{font-size:3rem;font-weight:900}.bar{height:8px;background:#eee3cb;border-radius:99px;overflow:hidden;margin:8px 0}` +
     `.bar i{display:block;height:100%;max-width:100%;background:#e4572e}` +
     `.row{padding:12px 0;border-bottom:1px dotted #cbbfa3}.top{display:flex;justify-content:space-between;font-weight:800}` +
+    `.scale{display:flex;justify-content:space-between;font-size:.75rem;color:#6b7280;margin-top:14px}` +
     `p{line-height:1.55}@media print{body{background:#fff;padding:0}.receipt{max-width:none}}` +
     `</style></head><body><div class="receipt"><h1>RIVAL RECEIPT</h1>` +
     `<div class="host">${escHtml(receipt.host)}</div>` +
     `<p class="note">Demo preview. Scores are simulated. Context.dev is not connected, credits have not been claimed, and checkout is not live. No payment was taken for this preview.</p>` +
     `<p>Rival strength<br><span class="total">${clampScore(receipt.total)}</span> / 100</p>` +
-    `<p>${escHtml(receipt.verdict)}</p>${rows}${sections}` +
+    `<p>${escHtml(receipt.verdict)}</p>${scale}${rows}${sections}` +
     `<p class="note">Thank you. Price with proof.</p></div></body></html>`;
 }
 export function receiptFileName(host) {

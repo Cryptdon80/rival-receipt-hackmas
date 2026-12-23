@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeUrl, demoReceipt, profitCalc, foundingPrice, proofCsv, creditPlan, clampScore, barWidthPercent, receiptGate, fullReceipt, fullReceiptHtml, receiptFileName } from "../core.js";
+import { normalizeUrl, demoReceipt, profitCalc, foundingPrice, proofCsv, creditPlan, clampScore, barWidthPercent, BAR_SCALE_TICKS, meanScore, meanEquation, normalizeEmail, emailCaptureRecord, EMAIL_STORAGE_KEY, EMAIL_BACKEND_CONNECTED, receiptGate, fullReceipt, fullReceiptHtml, receiptFileName } from "../core.js";
 import { readFileSync } from "node:fs";
 
 test("normalizeUrl adds scheme and strips www", () => {
@@ -33,7 +33,7 @@ test("no em dash and no key in shipped files", () => {
   for (const f of ["index.html", "app.js", "core.js", "styles.css", "README.md"]) {
     const t = readFileSync(new URL("../" + f, import.meta.url), "utf8");
     assert.ok(!t.includes("\u2014"), f + " has em dash");
-    assert.ok(!/sk-[A-Za-z0-9]|Bearer [A-Za-z0-9]/.test(t), f + " may contain a key");
+    assert.ok(!/\bsk-[A-Za-z0-9]|Bearer [A-Za-z0-9]/.test(t), f + " may contain a key");
   }
 });
 
@@ -136,4 +136,177 @@ test("Context.dev wording is honest: not connected, credits not claimed, simulat
   assert.ok(!/Powered by Context\.dev/.test(html), "must not imply live Context.dev");
   assert.ok(!/reads their public pages and prints/.test(html), "must not claim live reading");
   assert.match(html, /Checkout is not live yet and no payment is taken/);
+});
+
+test("arithmetic bars: fill is exactly score percent of the 0 to 100 track", () => {
+  assert.deepEqual(BAR_SCALE_TICKS, [0, 25, 50, 75, 100]);
+  // Quarter, half, three quarter and full fills, no offset or minimum.
+  assert.equal(barWidthPercent(0), 0);
+  assert.equal(barWidthPercent(25), 25);
+  assert.equal(barWidthPercent(50), 50);
+  assert.equal(barWidthPercent(75), 75);
+  assert.equal(barWidthPercent(100), 100);
+  // Proportional: double the score, double the length.
+  assert.equal(barWidthPercent(80) / barWidthPercent(40), 2);
+  assert.equal(barWidthPercent(60) / barWidthPercent(20), 3);
+  // Total is the arithmetic mean of the five scores, equation shown.
+  assert.equal(meanScore([{ score: 57 }, { score: 90 }, { score: 85 }, { score: 68 }, { score: 86 }]), 77);
+  assert.equal(meanEquation([{ score: 57 }, { score: 90 }, { score: 85 }, { score: 68 }, { score: 86 }]),
+    "(57 + 90 + 85 + 68 + 86) / 5 = 77 / 100");
+  assert.equal(meanScore([]), 0);
+  for (const host of ["example-rival.com", "a.com", "rivalstore.com", "zzz.example.com"]) {
+    for (const cat of ["saas", "store", "agency", "creator"]) {
+      const r = demoReceipt(host, cat);
+      const mean = Math.round(r.rows.reduce((a, x) => a + x.score, 0) / r.rows.length);
+      assert.equal(r.total, mean, host + " " + cat + " total must equal the mean of its rows");
+      assert.ok(r.rows.every(x => barWidthPercent(x.score) === x.score));
+    }
+  }
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  // Both receipts carry the 0 25 50 75 100 ruler and the mean line.
+  assert.equal((html.match(/scaleTicks/g) || []).length, 2);
+  for (const tick of ["<span>0</span>", "<span>25</span>", "<span>50</span>", "<span>75</span>", "<span>100</span>"]) {
+    assert.ok(html.includes(tick), "missing scale tick " + tick);
+  }
+  assert.match(html, /Fill length equals the score as a percent of the full track, so 50 fills half/);
+  assert.match(html, /id="rMean"/);
+  assert.match(html, /id="fMean"/);
+  const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+  assert.match(app, /role="meter"/);
+  assert.match(app, /aria-valuemin="0" aria-valuemax="100"/);
+  assert.match(app, /meanEquation\(r\.rows\)/);
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.bar:after\{[^}]*25%/);
+  assert.match(css, /\.bar:after\{[^}]*50%/);
+  assert.match(css, /\.bar:after\{[^}]*75%/);
+  const out = fullReceiptHtml(fullReceipt("example-rival.com", "saas"));
+  assert.match(out, /Bar scale 0 to 100\. Fill length equals the score as a percent/);
+  assert.match(out, /arithmetic mean: \(/);
+});
+
+test("email CTA: localStorage only, honest no backend, nothing sent", () => {
+  assert.equal(EMAIL_BACKEND_CONNECTED, false);
+  assert.equal(normalizeEmail("  You@Example.COM "), "you@example.com");
+  for (const bad of ["", "nope", "a@b", "a b@c.com", "@x.com", "a@.com", "a..b@x.com", null, undefined]) {
+    assert.equal(normalizeEmail(bad), null, "must reject " + bad);
+    assert.equal(emailCaptureRecord(bad), null);
+  }
+  const rec = emailCaptureRecord("You@Example.com", { plan: "full", host: "example-rival.com", now: "2026-12-23T00:00:00.000Z" });
+  assert.equal(rec.email, "you@example.com");
+  assert.equal(rec.plan, "full");
+  assert.equal(rec.storage, "localStorage only");
+  assert.equal(rec.backendConnected, false);
+  assert.equal(rec.sentAnywhere, false);
+  assert.equal(emailCaptureRecord("a@b.co", { plan: "bogus" }).plan, null);
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /id="notify"/);
+  assert.match(html, /id="emailForm"/);
+  assert.match(html, /type="email"/);
+  assert.match(html, /no backend is connected\. This form does not send your email anywhere, does not join a mailing list/);
+  assert.match(html, /only saves the address in this browser using localStorage/);
+  assert.match(html, /Remove saved email from this device/);
+  assert.ok(!/join the waitlist|you are on the list|we will email you/i.test(html),
+    "must not promise a list or an email that cannot be sent");
+  const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+  assert.ok(app.includes("localStorage.setItem(EMAIL_STORAGE_KEY"));
+  assert.ok(app.includes("localStorage.getItem(EMAIL_STORAGE_KEY"));
+  assert.ok(app.includes("localStorage.removeItem(EMAIL_STORAGE_KEY"));
+  assert.ok(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon/.test(app),
+    "email capture must not send anything anywhere");
+  assert.match(app, /was not sent anywhere and no launch email can be sent/);
+  assert.ok(EMAIL_STORAGE_KEY.length > 0);
+});
+
+test("menu: inline nav on desktop, burger dropdown only below 860px", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  // Nav lives inside the header so desktop can lay it out inline.
+  const header = html.split('<header class="top">')[1].split("</header>")[0];
+  assert.ok(header.includes('id="menu"'), "menu must be inside the header");
+  assert.ok(header.includes('id="burger"'), "burger must be inside the header");
+  for (const href of ["#receipt", "#pricing", "#notify", "#proof", "#top"]) {
+    assert.ok(header.includes('href="' + href + '"'), "missing menu link " + href);
+  }
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const desktop = css.split("@media(min-width:860px)")[1];
+  assert.ok(desktop, "desktop menu breakpoint missing");
+  assert.match(desktop, /\.burger\{display:none!important\}/);
+  assert.match(desktop, /\.menu,\.menu\[hidden\]\{display:flex!important;position:static/);
+  assert.match(desktop, /\.menu a\{[^}]*white-space:nowrap/);
+  assert.match(desktop, /\.menu a:last-child\{background:#ffd23f/);
+  // Mobile keeps the floating dropdown panel and the small burger.
+  assert.match(css, /\.menu\{position:fixed;top:66px;right:12px/);
+  assert.match(css, /@media\(max-width:859px\)\{\s*\.menu\{flex-direction:column/);
+  assert.ok(!/nav a:nth-child\(\d\)\{display:none\}/.test(css), "no menu link may be hidden on small screens");
+});
+
+test("menu clean list: search and actions on top, icon left, no copied branding", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const menu = html.split('id="menu"')[1].split("</nav>")[0];
+  // Search and quick actions sit above the list items.
+  assert.ok(menu.indexOf('id="menuSearch"') < menu.indexOf('class="menuItem"'));
+  assert.ok(menu.indexOf('class="menuActions"') < menu.indexOf('class="menuItem"'));
+  assert.match(menu, /placeholder="Search menu"/);
+  for (const action of [">Print</a>", ">Pricing</a>", ">Save email</a>"]) {
+    assert.ok(menu.includes(action), "missing menu action " + action);
+  }
+  // Five list items, each icon first, then the word, then a chevron.
+  const items = menu.match(/class="menuItem"/g) || [];
+  assert.equal(items.length, 5);
+  for (const word of ["Sample receipt", "Pricing", "Launch note", "Profit proof", "Print a receipt"]) {
+    const at = menu.indexOf('class="menuWord">' + word);
+    assert.ok(at > 0, "missing menu word " + word);
+    assert.ok(menu.lastIndexOf('class="menuIcon"', at) > menu.lastIndexOf('class="menuItem"', at),
+      word + " must have its icon on the left");
+    assert.ok(menu.indexOf('class="menuChev"', at) > at, word + " must keep its chevron");
+  }
+  // Search filters the list in the page script.
+  assert.match(html, /menuSearch/);
+  assert.match(html, /filterMenu/);
+  assert.match(html, /No menu items match/);
+  // Clean list styling on phone, search block hidden in desktop inline nav.
+  assert.match(css, /\.menuIcon\{display:grid;place-items:center;width:36px;height:36px/);
+  assert.match(css, /\.menuSearch\{display:flex/);
+  assert.match(css, /\.menuActions a\{flex:1/);
+  assert.match(css, /@media\(min-width:860px\)\{\s*\.menuTop\{display:none!important\}/);
+  // Rival branding only. Nothing copied from the reference product.
+  assert.ok(!/seesaw/i.test(html + css), "reference branding must not appear");
+  assert.match(html, /Rival Receipt/);
+});
+
+test("marquee chips: seamless rentabot loop, honest jobs line, reduced motion", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  // Two identical groups on one track; the copy is hidden from assistive tech.
+  assert.equal((html.match(/class="chips marqueeGroup"/g) || []).length, 2);
+  assert.equal((html.match(/class="chips marqueeGroup" aria-hidden="true"/g) || []).length, 1);
+  const marquee = html.split('class="marquee"')[1].split('class="jobsLine"')[0];
+  for (const chip of ["Needs 1 URL", "Prints 5 scores", "You get 3 counters",
+    "rule based scores", "not connected", "Public pages", "simulated", "proof gaps"]) {
+    assert.equal(marquee.split(chip).length - 1, 2, chip + " must appear in both marquee groups");
+  }
+  // Seamless mechanism: max-content track, -50% keyframe loop, edge fade, pause.
+  assert.match(css, /\.marqueeTrack\{display:flex;width:max-content;animation:marqueeMove \d+s linear infinite/);
+  assert.match(css, /@keyframes marqueeMove\{from\{transform:translateX\(0\)\}to\{transform:translateX\(-50%\)\}\}/);
+  assert.match(css, /\.marquee\{[^}]*overflow:hidden/);
+  assert.match(css, /mask-image:linear-gradient\(90deg,transparent/);
+  assert.match(css, /\.marquee:hover \.marqueeTrack[^{]*\{animation-play-state:paused\}/);
+  // Reduced motion stops the movement and hides the duplicate group.
+  const reduced = css.split("@media (prefers-reduced-motion: reduce)")[1];
+  assert.ok(reduced, "prefers-reduced-motion block missing");
+  assert.match(reduced, /\.marqueeTrack\{animation:none/);
+  assert.match(reduced, /\.marqueeGroup\[aria-hidden="true"\]\{display:none\}/);
+  assert.match(reduced, /html\{scroll-behavior:auto\}/);
+  // Jobs line is an honest sample count, not invented live stats.
+  const jobs = html.split('class="jobsLine">')[1].split("</p>")[0];
+  assert.match(jobs, /Rival checks today: 1 sample on this page/);
+  assert.match(jobs, /simulated scores/);
+  assert.match(jobs, /no live jobs yet/);
+  assert.ok(!/100%|on time|2 minutes/.test(jobs), "jobs line must not invent live performance stats");
+  // Menu, arithmetic bars and email CTA stay in place.
+  assert.match(html, /id="menuSearch"/);
+  assert.match(html, /id="burger"/);
+  assert.equal((html.match(/scaleTicks/g) || []).length, 2);
+  assert.match(html, /id="emailForm"/);
+  assert.match(html, /class="gateBtn" href="#pricing"/);
 });

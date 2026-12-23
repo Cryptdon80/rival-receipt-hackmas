@@ -20,3 +20,16 @@ Rival redesign rent-a-bot style pinned cream cards.
 - Live sample panel, receipt score, how it works cards and pricing cards now show real local preview photos.
 - Hamburger is a small professional 38px button. Menu is about half the page wide with small arrows, closes on Escape or outside tap.
 - Removed the sticky $29 banner. Pricing cards for $0, $29 and $99 are equal height with aligned prices and buttons.
+
+## Arithmetic bars, email CTA and desktop menu, 2026-12-23
+- Score bars now read on a correct arithmetic scale: 0 to 100 track, ruler ticks at 0, 25, 50, 75 and 100, quarter tick lines over track and fill, fill width exactly equal to the score as a percent of the full track. Scores show as "57 / 100", bars use role meter with valuemin 0 and valuemax 100, and rival strength prints its arithmetic mean equation. The downloadable receipt carries the same scale and equation.
+- Email capture CTA added after pricing and linked from the receipt gate and menu. No backend is connected: the form sends nothing, joins no mailing list, and the owner cannot see the address. It validates the email and saves it only in the visitor's browser localStorage, restores it on return, and offers a remove button. Page copy states this plainly.
+- Desktop menu fixed: at 860px and up the nav sits inline in the header with a highlighted Print a receipt link and no burger. Below 860px the small burger and floating half page dropdown remain.
+- Menu rebuilt as a clean list: search field and Print, Pricing and Save email quick actions on top, then five rows with a modern line icon in a soft tile on the left, the word, and a chevron on the right. Search filters the list live with a no matches note. Rival cream, ink and red colours only, no copied branding. Desktop keeps the inline header nav with the search block and icons hidden. Phone menu proof in screenshots/rival-menu-mobile.png and screenshots/rival-menu-search-mobile.png.
+
+## Moving marquee chips and honest jobs line, 2026-12-23
+- Hero chips now move as a rentabot style marquee: one max-content track with two identical chip groups looping seamlessly at translateX -50%, edge fade mask, pause on hover or focus. The duplicate group is aria-hidden.
+- prefers-reduced-motion stops the marquee and smooth scroll, wraps the chips static and hides the duplicate group.
+- Jobs line is honest sample wording: "Rival checks today: 1 sample on this page, simulated scores, no live jobs yet". The invented on time and timing stats are gone.
+- Menu, arithmetic score bars and email CTA unchanged and covered by a regression assertion in the new marquee test. 16 tests pass.
+- Proof in screenshots/rival-marquee-desktop.png, screenshots/rival-marquee-mobile.png and screenshots/rival-marquee-reduced-motion.png.
