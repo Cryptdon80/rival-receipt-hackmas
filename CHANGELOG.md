@@ -38,3 +38,5 @@ Rival redesign rent-a-bot style pinned cream cards.
 
 ## Live sample refine
 - LIVE SAMPLE pulse on hero and receipt, scanning beam over photo and receipt, scan status steps, count up total and row scores with bars filling to exact percent, SAMPLE CHECKED stamp, receipt ticker marquee, pinned card pin and pinned notes. Sample and simulated labels kept everywhere. Reduced motion stops pulse, scan, ticker and count animation.
+
+- Menu top chips removed. Search kept, words and small arrows only.

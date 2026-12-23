@@ -185,9 +185,6 @@ section[id],main[id]{scroll-margin-top:86px}
   .menuSearch input{border:0;background:transparent;padding:11px 0;font-size:.95rem;border-radius:0}
   .menuSearch input:focus{outline:none}
   .menuSearch:focus-within{border-color:#e4572e;background:#fff}
-  .menuActions{display:flex;gap:6px;margin-top:10px}
-  .menuActions a{flex:1;justify-content:center;width:auto;padding:8px 4px;border:1px solid #e3d8c3;border-radius:99px;background:#fff;font-size:.82rem;font-weight:850;color:#17130c;white-space:nowrap}
-  .menuActions a:active{background:#ffd23f}
   .menuNoResults{margin:10px 4px 2px;color:#6b7280;font-size:.88rem;font-weight:700}
   .menuItem{display:flex;align-items:center;gap:11px;width:100%;padding:8px 6px;border:0;border-radius:14px;font-size:.95rem;font-weight:800;color:#17130c}
   .menuItem:active,.menuItem:hover{background:#f3ead9}

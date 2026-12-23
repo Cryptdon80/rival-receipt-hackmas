@@ -239,17 +239,15 @@ test("menu: inline nav on desktop, burger dropdown only below 860px", () => {
   assert.ok(!/nav a:nth-child\(\d\)\{display:none\}/.test(css), "no menu link may be hidden on small screens");
 });
 
-test("menu words only: search and actions on top, no icons, small arrows", () => {
+test("menu words only: search on top, no top chips, small arrows", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const menu = html.split('id="menu"')[1].split("</nav>")[0];
-  // Search and quick actions sit above the list items.
+  // Search sits above the list items. No top chips, words and arrows only.
   assert.ok(menu.indexOf('id="menuSearch"') < menu.indexOf('class="menuItem"'));
-  assert.ok(menu.indexOf('class="menuActions"') < menu.indexOf('class="menuItem"'));
+  assert.ok(!menu.includes('class="menuActions"'), "top chips removed");
+  assert.ok(!menu.includes(">Save email</a>"), "Save email chip removed");
   assert.match(menu, /placeholder="Search menu"/);
-  for (const action of [">Print</a>", ">Pricing</a>", ">Save email</a>"]) {
-    assert.ok(menu.includes(action), "missing menu action " + action);
-  }
   // Five list items, word only, then a small arrow. No icons.
   const items = menu.match(/class="menuItem"/g) || [];
   assert.equal(items.length, 5);
@@ -266,7 +264,7 @@ test("menu words only: search and actions on top, no icons, small arrows", () =>
   // Clean list styling on phone, search block hidden in desktop inline nav.
   assert.match(css, /\.menuChev\{width:13px;height:13px/);
   assert.match(css, /\.menuSearch\{display:flex/);
-  assert.match(css, /\.menuActions a\{flex:1/);
+  assert.ok(!css.includes(".menuActions"), "chip styles removed");
   assert.match(css, /@media\(min-width:860px\)\{\s*\.menuTop\{display:none!important\}/);
   // Rival branding only. Nothing copied from the reference product.
   assert.ok(!/seesaw/i.test(html + css), "reference branding must not appear");
