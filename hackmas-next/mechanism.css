@@ -1,0 +1,12 @@
+
+/* Godly mechanism: gallery index, filter chips, card grid. Own identity only. */
+:root{--mech:#e23b3b}
+body{background:#f7f7f5}
+header{background:transparent!important;border-bottom:0!important;box-shadow:none!important}
+h1{font-size:clamp(44px,7vw,88px)!important;line-height:.98!important;letter-spacing:-.04em!important;color:#0d0d0d}
+main,section{max-width:1240px;margin-inline:auto;padding-inline:24px}
+[class*=grid]{gap:18px!important}
+[class*=card]{border-radius:16px;transition:transform .25s ease,box-shadow .25s ease}
+[class*=card]:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.12)}
+button,[class*=chip],[class*=filter] a{border-radius:999px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
