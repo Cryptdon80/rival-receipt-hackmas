@@ -227,6 +227,23 @@
 </form>
 <div id="wlOut" aria-live="polite"></div>
 </div>
+<div class="exportPanel super2Card">
+<h3>Break even, openers and positioning</h3>
+<p>Hackmas ranks verified profit, so price the offer before you sell it. Openers quote only evidence from the parsed rival page. Paste your own page text to see where you stand against the rival.</p>
+<form id="breakEvenForm" class="pasteForm">
+<label for="bePrice">Price in dollars</label><input id="bePrice" type="number" min="0" step="0.01" value="29">
+<label for="beFixed">Fixed costs to cover in dollars</label><input id="beFixed" type="number" min="0" step="0.01" value="100">
+<label for="beTarget">Target profit in dollars</label><input id="beTarget" type="number" min="0" step="0.01" value="500">
+<label for="beDelivery">Delivery cost per sale in dollars</label><input id="beDelivery" type="number" min="0" step="0.01" value="1">
+<div class="pasteBtns"><button type="submit">Run the maths</button></div>
+</form>
+<div id="breakEvenOut" aria-live="polite"></div>
+<label for="ownText">Your page text, for the positioning check</label>
+<textarea id="ownText" rows="4">Full Receipt $29 once. One rival teardown with prices, proof gaps and counter offers. Start with the free sample. Trusted by early founders, money back if the receipt misses the pricing page.</textarea>
+<div class="exportBtns"><button id="openersBtn" type="button">Build openers and positioning</button><button id="openersCopyBtn" type="button" class="ghostBtn">Copy openers</button></div>
+<div id="openersOut" aria-live="polite"></div>
+<p class="fine" id="super2Msg" aria-live="polite"></p>
+</div>
 </section>
 
 <section class="how"><h2>How the live version is planned to work</h2>
@@ -341,6 +358,7 @@
 <tr><td>Export bundle and citation validator</td><td><span class="state realNow">Real now</span></td><td>Downloads a JSON or printable HTML bundle of a parsed receipt with the source hash, timestamp, scores and mean equation, every citation span, gaps, counter offers and limits. Every citation is sliced back from the source text and compared with its quote before export, export is blocked on any failure, and an imported bundle is rechecked the same way. The bundle carries the full pasted text, so share it only where that text is safe.</td></tr>
 <tr><td>Battlecard and receipt CSV</td><td><span class="state realNow">Real now</span></td><td>Built from the parsed evidence receipt in your browser. The battlecard turns proof gaps into deal questions and names what pasted text cannot prove. The CSV carries scores, prices, promises, proof, gaps, counter offers and the character span behind each line.</td></tr>
 <tr><td>Change diff between two pastes</td><td><span class="state realNow">Real now</span></td><td>Compares two pasted versions of the same rival page and lists added and removed prices, promises, proof and gaps, plus the strength move. It compares only what you paste. It does not watch the page for you.</td></tr>
+<tr><td>Break even, openers and positioning</td><td><span class="state realNow">Real now</span></td><td>Break even and target sales from typed price, fees and delivery cost. Outreach openers quote only evidence parsed from pasted rival text. Positioning compares counted evidence in your pasted page against the rival receipt. Nothing is fetched or sent.</td></tr>
 <tr><td>Profit calculator and proof CSV</td><td><span class="state realNow">Real now</span></td><td>Arithmetic on numbers you type, plus a downloadable CSV template. No records are stored or submitted.</td></tr>
 <tr><td>Email save</td><td><span class="state realNow">Real now, local only</span></td><td>Saves in this browser using localStorage. No backend is connected, nothing is sent, and no launch email can be sent from it yet.</td></tr>
 <tr><td>URL sample receipt scores</td><td><span class="state simulated">Simulated</span></td><td>The five scores from a typed URL are a labelled demo. No rival page was read to make them.</td></tr>

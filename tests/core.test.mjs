@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeUrl, demoReceipt, profitCalc, foundingPrice, proofCsv, creditPlan, clampScore, barWidthPercent, BAR_SCALE_TICKS, meanScore, meanEquation, normalizeEmail, emailCaptureRecord, EMAIL_STORAGE_KEY, EMAIL_BACKEND_CONNECTED, receiptGate, fullReceipt, fullReceiptHtml, receiptFileName, parseRivalText, evidenceReceipt, counterOffersFromEvidence, SAMPLE_RIVAL_TEXT, NOT_FOUND, verifySpan, highlightedSourceHtml, MESSY_FIXTURES, runMessyFixtures, sha256Hex, collectCitations, validateCitations, buildExportBundle, exportBundleJson, exportBundleHtml, bundleFileName, validateExportBundle, parseExportBundle, EXPORT_FORMAT, EXPORT_VERSION, EXPORT_LIMITS, receiptCsv, battlecardFromReceipt, diffReceipts, normalizeWinLossEntry, winLossSummary } from "../core.js";
+import { normalizeUrl, demoReceipt, profitCalc, foundingPrice, proofCsv, creditPlan, clampScore, barWidthPercent, BAR_SCALE_TICKS, meanScore, meanEquation, normalizeEmail, emailCaptureRecord, EMAIL_STORAGE_KEY, EMAIL_BACKEND_CONNECTED, receiptGate, fullReceipt, fullReceiptHtml, receiptFileName, parseRivalText, evidenceReceipt, counterOffersFromEvidence, SAMPLE_RIVAL_TEXT, NOT_FOUND, verifySpan, highlightedSourceHtml, MESSY_FIXTURES, runMessyFixtures, sha256Hex, collectCitations, validateCitations, buildExportBundle, exportBundleJson, exportBundleHtml, bundleFileName, validateExportBundle, parseExportBundle, EXPORT_FORMAT, EXPORT_VERSION, EXPORT_LIMITS, receiptCsv, battlecardFromReceipt, diffReceipts, normalizeWinLossEntry, winLossSummary, breakEven, outreachOpeners, positioningGaps } from "../core.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -924,4 +924,41 @@ test("menu button shows X when open and hamburger lines when closed", () => {
   assert.match(html, /a\.addEventListener\('click',function\(\)\{setMenu\(false\);\}\)/);
   assert.match(html, /e\.key==='Escape'&&!m\.hidden/);
   assert.match(html, /!m\.contains\(e\.target\)&&!b\.contains\(e\.target\)/);
+});
+
+test("super2: break even maths covers fees, delivery, fixed costs and target", () => {
+  const r = breakEven({ price: 29, fixedCosts: 100, targetProfit: 500, deliveryCost: 1 });
+  assert.equal(r.perSaleFee, 1.14); assert.equal(r.contribution, 26.86);
+  assert.equal(r.salesToBreakEven, 4); assert.equal(r.salesForTarget, 23);
+  assert.equal(breakEven({ price: 5, deliveryCost: 9 }).salesForTarget, null);
+  assert.match(r.limit, /No checkout is live/);
+});
+test("super2: openers quote only parsed evidence and invent nothing", () => {
+  const receipt = parseRivalText(SAMPLE_RIVAL_TEXT);
+  const o = outreachOpeners(receipt);
+  assert.ok(o.count >= 2);
+  assert.ok(o.openers[0].text.includes(receipt.prices[0].display));
+  assert.ok(o.openers.every((x) => x.evidence && x.evidence !== NOT_FOUND));
+  const empty = outreachOpeners({});
+  assert.match(empty.openers[0].text, /Parse a rival page first/);
+  assert.match(o.limit, /Nothing is sent/);
+});
+test("super2: positioning gaps compare counted evidence on both pages", () => {
+  const receipt = parseRivalText(SAMPLE_RIVAL_TEXT);
+  const pos = positioningGaps("Full Receipt $29 once. Start with the free sample.", receipt);
+  assert.equal(pos.rows.length, 4);
+  assert.ok(pos.behind >= 1);
+  assert.ok(pos.rows.every((x) => ["ahead","behind","level"].includes(x.state) && x.fix.length));
+  assert.match(pos.limit, /Context.dev is not connected/);
+  assert.match(positioningGaps("", receipt).verdict, /Paste your own page/);
+});
+test("super2 UI: break even, openers, tilt card, honest limits, no em dash", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const sleek = readFileSync(new URL("../sleek-3d.js", import.meta.url), "utf8");
+  for (const needle of ["Break even, openers and positioning", "super2Card", "Hackmas ranks verified profit"]) assert.ok(html.includes(needle), needle);
+  for (const needle of ["breakEven({", "outreachOpeners(currentReceipt)", "positioningGaps"]) assert.ok(app.includes(needle), needle);
+  assert.ok(css.includes(".super2Card")); assert.ok(sleek.includes(".super2Card"));
+  assert.ok(!html.includes("\u2014"));
 });

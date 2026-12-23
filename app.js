@@ -1,4 +1,4 @@
-import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND, highlightedSourceHtml, runMessyFixtures, buildExportBundle, exportBundleJson, exportBundleHtml, bundleFileName, parseExportBundle, receiptCsv, battlecardFromReceipt, diffReceipts, normalizeWinLossEntry, winLossSummary } from "./core.js";
+import { normalizeUrl, demoReceipt, fullReceipt, fullReceiptHtml, receiptFileName, receiptGate, clampScore, barWidthPercent, meanEquation, EMAIL_STORAGE_KEY, emailCaptureRecord, profitCalc, foundingPrice, proofCsv, parseRivalText, SAMPLE_RIVAL_TEXT, NOT_FOUND, highlightedSourceHtml, runMessyFixtures, buildExportBundle, exportBundleJson, exportBundleHtml, bundleFileName, parseExportBundle, receiptCsv, battlecardFromReceipt, diffReceipts, normalizeWinLossEntry, winLossSummary, breakEven, outreachOpeners, positioningGaps } from "./core.js";
 const $ = (s) => document.querySelector(s);
 let current = { host: "example-rival.com", cat: "saas" };
 let choice = null;
@@ -468,3 +468,40 @@ renderMessy();
 // Deep link: land on the super section when the link asks for it.
 if (location.hash === "#super") setTimeout(() => { const el = document.getElementById("super"); if (el) { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70); } }, 1200);
 
+// Super cycle 2 wiring: break even, openers, positioning.
+(function () {
+  function runBreakEven() {
+    const r = breakEven({ price: $("#bePrice").value, fixedCosts: $("#beFixed").value,
+      targetProfit: $("#beTarget").value, deliveryCost: $("#beDelivery").value });
+    $("#breakEvenOut").innerHTML = '<p class="messySummary"><span class="super2Score">$' + r.contribution.toFixed(2)
+      + '</span> kept per sale after $' + r.perSaleFee.toFixed(2) + ' fees and $' + r.deliveryCost.toFixed(2) + ' delivery.</p>'
+      + '<div class="super2Row"><span>Sales to break even</span><b>' + (r.salesToBreakEven ?? "never at this price") + '</b></div>'
+      + '<div class="super2Row"><span>Sales for target profit</span><b>' + (r.salesForTarget ?? "never at this price") + '</b></div>'
+      + '<p>' + esc(r.verdict) + '</p><p class="fine">' + esc(r.limit) + '</p>';
+    return r;
+  }
+  $("#breakEvenForm").addEventListener("submit", (e) => { e.preventDefault(); runBreakEven(); });
+  ["bePrice","beFixed","beTarget","beDelivery"].forEach((id) => $("#" + id).addEventListener("input", runBreakEven));
+  runBreakEven();
+  function buildOpeners() {
+    if (!currentReceipt || !currentReceipt.ok) { $("#super2Msg").textContent = "Parse a rival page above first."; return null; }
+    const o = outreachOpeners(currentReceipt);
+    const pos = positioningGaps($("#ownText").value, currentReceipt);
+    $("#openersOut").innerHTML = o.openers.map((x) =>
+      '<div class="super2Row"><span><b>' + esc(x.angle) + '</b><br>' + esc(x.text)
+      + '<br><span class="fine">Evidence: ' + esc(x.evidence) + '</span></span></div>').join("")
+      + '<p class="messySummary">' + esc(pos.verdict) + ' Your counted score ' + pos.ownScore
+      + ', rival ' + pos.rivalScore + '.</p>'
+      + pos.rows.map((x) => '<div class="super2Row"><span><b>' + esc(x.label) + '</b>: you ' + x.own
+        + ', rival ' + x.rival + ' (' + esc(x.state) + ')<br><span class="fine">' + esc(x.fix) + '</span></span></div>').join("")
+      + '<p class="fine">' + esc(o.limit) + ' ' + esc(pos.limit) + '</p>';
+    return o;
+  }
+  $("#openersBtn").addEventListener("click", buildOpeners);
+  $("#openersCopyBtn").addEventListener("click", async () => {
+    const o = buildOpeners(); if (!o) return;
+    try { await navigator.clipboard.writeText(o.openers.map((x) => x.text).join("\n\n")); $("#super2Msg").textContent = "Openers copied. Edit before sending, nothing was sent."; }
+    catch { $("#super2Msg").textContent = "Copy was blocked by the browser. The openers are on screen to copy by hand."; }
+  });
+  buildOpeners();
+})();

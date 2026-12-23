@@ -465,3 +465,15 @@ mark.hl{border-radius:4px;padding:0 2px;color:inherit}
 .burger .burger-x{display:none}
 .burger[aria-expanded="true"] .burger-lines{display:none}
 .burger[aria-expanded="true"] .burger-x{display:block}
+
+/* Super cycle 2 cards: depth, tilt target, honest limit line. */
+.super2Card{position:relative;transform-style:preserve-3d;will-change:transform}
+.super2Card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--sleek-accent,#888),transparent 55%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.65}
+.super2Grid{display:grid;gap:14px}
+@media(min-width:760px){.super2Grid{grid-template-columns:1fr 1fr}}
+.super2Row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.22)}
+.super2Row:last-child{border-bottom:0}
+.super2Score{font-size:2rem;font-weight:800;line-height:1}
+@media(prefers-reduced-motion:reduce){.super2Card{transform:none!important}}
+#breakEvenOut .messySummary,#openersOut .messySummary{color:#ffd23f}
+#breakEvenOut .messySummary .super2Score{color:#ffd23f}
