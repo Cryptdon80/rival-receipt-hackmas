@@ -239,17 +239,19 @@ test("menu: inline nav on desktop, burger dropdown only below 860px", () => {
   assert.ok(!/nav a:nth-child\(\d\)\{display:none\}/.test(css), "no menu link may be hidden on small screens");
 });
 
-test("menu words only: search and actions on top, no icons, small arrows", () => {
+test("menu words only: search on top, no duplicate chips, half page square panel", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const menu = html.split('id="menu"')[1].split("</nav>")[0];
-  // Search and quick actions sit above the list items.
+  // Search sits above the list items. No duplicate Print/Pricing/Save email chips.
   assert.ok(menu.indexOf('id="menuSearch"') < menu.indexOf('class="menuItem"'));
-  assert.ok(menu.indexOf('class="menuActions"') < menu.indexOf('class="menuItem"'));
+  assert.ok(!menu.includes('class="menuActions"'), "duplicate menu chips removed");
   assert.match(menu, /placeholder="Search menu"/);
-  for (const action of [">Print</a>", ">Pricing</a>", ">Save email</a>"]) {
-    assert.ok(menu.includes(action), "missing menu action " + action);
-  }
+  assert.equal((menu.match(/>Pricing</g) || []).length, 1, "Pricing appears once");
+  assert.ok(!menu.includes(">Print</a>"), "Print chip removed, Print a receipt stays once");
+  assert.ok(!menu.includes(">Save email</a>"), "Save email chip removed, Launch note stays");
+  assert.match(css, /height:50dvh/, "half page panel");
+  assert.match(css, /width:min\(92vw,380px\)/, "near square half page panel width");
   // Five list items, word only, then a small arrow. No icons.
   const items = menu.match(/class="menuItem"/g) || [];
   assert.equal(items.length, 5);

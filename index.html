@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rival Receipt. See what your rival charges, promises and misses.</title>
 <meta name="description" content="Paste a rival URL. Get a receipt style teardown with prices, proof gaps and three counter offers you can ship this week.">
-<link rel="stylesheet" href="styles.css?v=original-cream1"></head>
+<link rel="stylesheet" href="styles.css?v=menu-square1"></head>
 <body>
 <header class="top"><a class="brand" href="#top" aria-label="Rival Receipt home">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
@@ -11,9 +11,6 @@
 <nav class="menu" id="menu" aria-label="Site menu" hidden>
 <div class="menuTop">
 <label class="menuSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="menuSearch" type="search" placeholder="Search menu" aria-label="Search menu" autocomplete="off"></label>
-<div class="menuActions">
-<a href="#top">Print</a><a href="#pricing">Pricing</a><a href="#notify">Save email</a>
-</div>
 <p class="menuNoResults" id="menuNoResults" hidden>No menu items match.</p>
 </div>
 <a class="menuItem" href="#receipt" data-search="sample receipt scores verdict"><span class="menuWord">Sample receipt</span><svg class="menuChev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
@@ -203,6 +200,7 @@
     b.setAttribute('aria-expanded',String(open));
     b.setAttribute('aria-label',open?'Close menu':'Open menu');
     document.body.classList.toggle('menuOpen',open);
+    b.querySelector('svg').innerHTML=open?'<path d="M6 6l12 12M18 6L6 18"/>':'<path d="M4 7h16M4 12h16M4 17h10"/>';
   }
   var search=document.getElementById('menuSearch'),items=m.querySelectorAll('.menuItem'),none=document.getElementById('menuNoResults');
   function filterMenu(){
@@ -214,8 +212,9 @@
     none.hidden=shown>0;
   }
   search.addEventListener('input',filterMenu);
-  b.addEventListener('click',function(){setMenu(m.hidden);if(!m.hidden){search.value='';filterMenu();}});
-  m.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setMenu(false);});});
+  b.addEventListener('click',function(e){e.stopPropagation();setMenu(m.hidden);if(!m.hidden){search.value='';filterMenu();}});
+  m.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setMenu(false);},true);});
+  window.addEventListener('hashchange',function(){setMenu(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){setMenu(false);b.focus();}});
   document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))setMenu(false);});
   var stamps=document.querySelectorAll('.stamp');
@@ -223,5 +222,5 @@
   else{stamps.forEach(function(el){el.classList.add('stamped');});}
 })();
 </script>
-<script type="module" src="app.js?v=original-cream1"></script>
+<script type="module" src="app.js?v=menu-square1"></script>
 </body></html>
