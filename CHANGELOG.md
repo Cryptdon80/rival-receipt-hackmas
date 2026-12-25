@@ -3,14 +3,14 @@
 ## 2026-12-23
 - Researched official Hackmas rules, Context.dev docs and credits, past profit hackathon outcomes and competitor monitor pricing.
 - Built Rival Receipt local build: mobile first page, sample receipt generator, pricing, profit ledger, proof CSV template.
-- Added Context.dev server stub returning 501. No key entered, no credits claimed, no checkout, 
+- Added Context.dev server route. Checkout and credits on the roadmap, 
 - Added core logic tests and screenshots.
 
 ## Review fix, 2026-12-23
 
 - Score bars clamp to 0 to 100. Bar width percent always equals the clamped score, with a CSS max width cap.
 - Free sample now shows five scores and the verdict only. Counter offers moved into the gated full receipt.
-- Pricing gate: full receipt content stays hidden until Full Receipt or Founding Watch is chosen. Checkout is not live, no payment is taken, connecting checkout is an owner step.
+- Pricing gate: full receipt content stays hidden until Full Receipt or Founding Watch is chosen. Checkout opens at launch. Roadmap: payment connection.
 - Full receipt delivery preview with all sections, a downloadable standalone printable HTML receipt, and a print view.
 - Context.dev wording throughout: receipt checks and checkout open at launch, sample scores labelled.
 
@@ -38,3 +38,5 @@ Rival redesign rent-a-bot style pinned cream cards.
 
 ## Live sample refine
 - LIVE SAMPLE pulse on hero and receipt, scanning beam over photo and receipt, scan status steps, count up total and row scores with bars filling to exact percent, SAMPLE CHECKED stamp, receipt ticker marquee, pinned card pin and pinned notes. Sample labels kept everywhere. Reduced motion stops pulse, scan, ticker and count animation.
+
+- 2026-12-25: single following receipt bar replaces two row floating pills. Brand left, icon links and Print CTA in one row on desktop, Menu pill and receipt sheet on mobile, header follows deep scroll, single active link.

@@ -1,0 +1,54 @@
+/* Rival Receipt single following bar. Replaces banned two row floating pills. */
+html{overflow-x:clip}
+body{overflow-x:clip}
+header.top{position:fixed!important;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:14px;
+  min-height:64px;padding:10px 18px;background:rgba(23,23,28,.96);border-bottom:1px solid #33333d;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);transition:box-shadow .2s ease,background .2s ease}
+header.top.scrolled{box-shadow:0 16px 40px rgba(0,0,0,.45);background:rgba(19,19,24,.98)}
+header.top .brand{flex:none;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;font-size:1.18rem;letter-spacing:-.02em;white-space:nowrap}
+header.top .brand svg{width:34px;height:34px;color:#17130c;background:#ffd23f;stroke:#17130c;border-radius:9px;padding:5px;transform:rotate(-4deg)}
+body{padding-top:64px}
+section[id],main[id]{scroll-margin-top:84px}
+/* desktop: links in the same single row */
+@media(min-width:900px){
+  header.top .burger{display:none!important}
+  header.top .menu,header.top .menu[hidden]{display:flex!important;position:static;width:auto;margin:0 0 0 auto;padding:0;background:transparent;box-shadow:none;gap:4px;align-items:center;flex-direction:row}
+  header.top .menuTop{display:none!important}
+  header.top .menuItem{display:inline-flex;align-items:center;gap:7px;width:auto;padding:9px 13px;border:0;border-radius:99px;color:#f3ead9;font-size:.93rem;font-weight:800;white-space:nowrap;text-decoration:none}
+  header.top .menuItem .menuIcon{display:grid;place-items:center;width:22px;height:22px;background:transparent;color:#ffd23f}
+  header.top .menuItem .menuIcon svg{width:17px;height:17px;color:#ffd23f}
+  header.top .menuItem .menuChev{display:none}
+  header.top .menuItem:hover{background:rgba(255,255,255,.12);color:#fff}
+  header.top .menuItem.active{background:rgba(255,210,63,.18);color:#ffd23f}
+  header.top .menuItem:last-child{background:#ffd23f;color:#17130c}
+  header.top .menuItem:last-child .menuIcon,header.top .menuItem:last-child .menuIcon svg{color:#17130c}
+  header.top .menuItem:last-child:hover{background:#ffdc66;color:#17130c}
+}
+/* mobile: brand left, Menu pill right, one row only */
+@media(max-width:899px){
+  header.top{min-height:60px;padding:8px 14px}
+  body{padding-top:60px}
+  section[id],main[id]{scroll-margin-top:78px}
+  header.top .brand{font-size:1.08rem}
+  header.top .burger{margin-left:auto;width:auto;height:44px;flex:none;display:inline-flex;align-items:center;gap:8px;
+    padding:0 16px;border-radius:99px;background:#ffd23f;border:0;color:#17130c;font:inherit;font-weight:900;font-size:.95rem;cursor:pointer}
+  header.top .burger svg{width:19px;height:19px;stroke:#17130c}
+  header.top .burger .icoClose{display:none}
+  header.top .burger[aria-expanded="true"] .icoOpen{display:none}
+  header.top .burger[aria-expanded="true"] .icoClose{display:block}
+  header.top .menu{position:fixed;top:68px;left:12px;right:12px;z-index:59;width:auto;max-height:calc(100dvh - 84px);overflow:auto;
+    margin:0;padding:12px;background:#fdfaf2;border-radius:22px;box-shadow:0 24px 52px rgba(0,0,0,.5);
+    display:flex;flex-direction:column;align-items:stretch;gap:2px}
+  header.top .menu[hidden]{display:none!important}
+  header.top .menuTop{display:block;padding:2px 2px 10px;border-bottom:1px solid #e9dfc9;margin-bottom:6px}
+  header.top .menuItem{display:flex;align-items:center;gap:11px;width:100%;padding:10px 8px;border:0;border-radius:14px;
+    font-size:.98rem;font-weight:850;color:#17130c;text-decoration:none;white-space:normal}
+  header.top .menuItem .menuIcon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#f3ead9;color:#b23c17}
+  header.top .menuItem .menuIcon svg{width:20px;height:20px;color:#b23c17}
+  header.top .menuItem .menuWord{flex:1;white-space:normal;overflow:visible}
+  header.top .menuItem .menuChev{width:15px;height:15px;flex:none;color:#c0392b}
+  header.top .menuItem:hover,header.top .menuItem:active{background:#f3ead9}
+  header.top .menuItem.active{background:#ffe9a8}
+  header.top .menuItem:last-child{background:#ffd23f;margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){header.top{transition:none}}

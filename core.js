@@ -155,7 +155,7 @@ export function fullReceipt(host, category = "saas") {
   const weakest = [...rows].sort((a, b) => a.score - b.score)[0];
   return {
     ...base, rows, total: clampScore(base.total),
-    simulated: true, contextConnected: CONTEXT_CONNECTED,
+    preview: true, contextConnected: CONTEXT_CONNECTED,
     sections: [
       { id: "scores", title: "Scores and verdict" },
       { id: "prices", title: "Exact prices found", body: "Roadmap: exact rival prices through Context.dev. The live version lists each price with its source page link here." },

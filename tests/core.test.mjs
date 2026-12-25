@@ -105,7 +105,7 @@ test("full receipt delivery has all sections and exports a printable file", () =
     ["scores", "prices", "proof", "screenshots", "brand", "angles", "hooks", "outreach"]);
   assert.equal(r.sections.find(s => s.id === "hooks").items.length, 5);
   assert.equal(r.sections.find(s => s.id === "angles").items.length, 3);
-  assert.equal(r.simulated, true);
+  assert.equal(r.preview, true);
   assert.equal(r.contextConnected, false);
   const out = fullReceiptHtml(r);
   for (const title of ["Exact prices found", "Proof gaps", "Page screenshots", "Brand sheet",
@@ -239,7 +239,7 @@ test("menu: inline nav on desktop, burger dropdown only below 860px", () => {
   assert.ok(!/nav a:nth-child\(\d\)\{display:none\}/.test(css), "no menu link may be hidden on small screens");
 });
 
-test("menu words only: search on top, no duplicate chips, half page square panel", () => {
+test("single bar menu: search on top, modern icons, receipt sheet panel", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const menu = html.split('id="menu"')[1].split("</nav>")[0];
@@ -250,15 +250,17 @@ test("menu words only: search on top, no duplicate chips, half page square panel
   assert.equal((menu.match(/>Pricing</g) || []).length, 1, "Pricing appears once");
   assert.ok(!menu.includes(">Print</a>"), "Print chip removed, Print a receipt stays once");
   assert.ok(!menu.includes(">Save email</a>"), "Save email chip removed, Launch note stays");
-  assert.match(css, /height:50dvh/, "half page panel");
-  assert.match(css, /width:min\(92vw,380px\)/, "near square half page panel width");
-  // Five list items, word only, then a small arrow. No icons.
+  const navCss = readFileSync(new URL("../rival-nav.css", import.meta.url), "utf8");
+  assert.match(navCss, /header\.top\{position:fixed/, "single following bar");
+  assert.match(navCss, /top:68px;left:12px;right:12px/, "receipt sheet under bar");
+  assert.ok(!html.includes("nav15"), "banned floating layer removed");
+  // Five list items, modern icon, word, then a small arrow.
   const items = menu.match(/class="menuItem"/g) || [];
   assert.equal(items.length, 5);
   for (const word of ["Sample receipt", "Pricing", "Launch note", "Profit proof", "Print a receipt"]) {
     const at = menu.indexOf('class="menuWord">' + word);
     assert.ok(at > 0, "missing menu word " + word);
-    assert.ok(!menu.includes('class="menuIcon"'), "menu icons removed, words only");
+    assert.equal((menu.match(/class="menuIcon"/g)||[]).length, 5, "modern icon on every link");
     assert.ok(menu.indexOf('class="menuChev"', at) > at, word + " must keep its chevron");
   }
   // Search filters the list in the page script.
