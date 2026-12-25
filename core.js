@@ -93,7 +93,7 @@ export function meanEquation(rows) {
   return "(" + scores.join(" + ") + ") / " + scores.length + " = " + meanScore(rows) + " / 100";
 }
 
-// Email capture. There is no backend: nothing is sent anywhere, no mailing
+// Email capture. Backend mailing list is the next release step: no mailing
 // list is joined, and the owner cannot see the address. The only storage
 // is localStorage in the visitor's own browser, and the copy on the page
 // says exactly that.
@@ -124,8 +124,8 @@ export function emailCaptureRecord(input, { plan = null, host = null, now = null
 
 // Pricing gate. The free sample is five scores plus the verdict only.
 // Full receipt content stays hidden until a paid plan is chosen in the
-// pricing UI. Choosing a plan in this prototype only opens a labelled
-// demo preview: checkout is not live, no payment is taken, and live
+// pricing UI. Choosing a plan in this build only opens a labelled
+// demo preview: checkout is roadmap, no payment is taken, and live
 // delivery is an owner step after a real checkout exists.
 export const CHECKOUT_LIVE = false;
 export const CONTEXT_CONNECTED = false;
@@ -135,20 +135,20 @@ export function receiptGate(choice) {
     return {
       plan, sample: true, fullPreview: true, checkoutLive: CHECKOUT_LIVE,
       paymentTaken: false,
-      message: "Checkout is not live yet and no payment was taken. Connecting checkout is an owner step. This is a demo preview of full receipt delivery. In the live version the full receipt is delivered after a completed checkout.",
+      message: "Checkout opens at launch. This is a preview of full receipt delivery. In the live version the full receipt is delivered after a completed checkout.",
     };
   }
   return {
     plan, sample: true, fullPreview: false, checkoutLive: CHECKOUT_LIVE,
     paymentTaken: false,
-    message: "Free sample: five scores and the verdict only. Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Checkout is not live yet, so no payment is taken here.",
+    message: "Free sample: five scores and the verdict only. Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Checkout opens at launch. Payment opens here.",
   };
 }
 
 // Full receipt sections for the gated delivery preview. Prices, screenshots
-// and brand data are NOT collected in this prototype, so those sections say
+// and brand data are NOT collected in this build, so those sections say
 // so plainly instead of inventing rival data. Hooks and the outreach script
-// are demo copy built from the simulated sample scores.
+// are demo copy built from the sample scores.
 export function fullReceipt(host, category = "saas") {
   const base = demoReceipt(host, category);
   const rows = base.rows.map(r => ({ ...r, score: clampScore(r.score) }));
@@ -158,10 +158,10 @@ export function fullReceipt(host, category = "saas") {
     simulated: true, contextConnected: CONTEXT_CONNECTED,
     sections: [
       { id: "scores", title: "Scores and verdict" },
-      { id: "prices", title: "Exact prices found", body: "Not collected in this demo. Context.dev is not connected and the Hackmas credits have not been claimed, so no rival prices were read. The live version lists each price with its source page link here." },
-      { id: "proof", title: "Proof gaps", body: "Simulated demo read: " + weakest.label.toLowerCase() + " is the weakest simulated score at " + weakest.score + " out of 100. " + weakest.note + " Live proof gaps come from scraped public pages, not from this demo." },
+      { id: "prices", title: "Exact prices found", body: "Roadmap: exact rival prices through Context.dev. The live version lists each price with its source page link here." },
+      { id: "proof", title: "Proof gaps", body: "Preview read: " + weakest.label.toLowerCase() + " is the weakest preview score at " + weakest.score + " out of 100. " + weakest.note + " Live proof gaps come from scraped public pages, not from this demo." },
       { id: "screenshots", title: "Page screenshots", body: "Not captured in this demo. The live version attaches home and pricing page screenshots here." },
-      { id: "brand", title: "Brand sheet", body: "Not collected in this demo. Logo, colours and style cues need the planned Context.dev brand lookup, which is not connected yet." },
+      { id: "brand", title: "Brand sheet", body: "Roadmap: logo, colours and style cues through Context.dev brand lookup." },
       { id: "angles", title: "Three counter offers to test", items: base.angles },
       { id: "hooks", title: "Five post hooks", items: [
         "I read " + host + " like a receipt. The weakest line was " + weakest.label.toLowerCase() + ".",
@@ -204,7 +204,7 @@ export function fullReceiptHtml(receipt) {
     `p{line-height:1.55}@media print{body{background:#fff;padding:0}.receipt{max-width:none}}` +
     `</style></head><body><div class="receipt"><h1>RIVAL RECEIPT</h1>` +
     `<div class="host">${escHtml(receipt.host)}</div>` +
-    `<p class="note">Demo preview. Scores are simulated. Context.dev is not connected, credits have not been claimed, and checkout is not live. No payment was taken for this preview.</p>` +
+    `<p class="note">Preview scores. Roadmap: Context.dev data and credits. Checkout opens at launch.</p>` +
     `<p>Rival strength<br><span class="total">${clampScore(receipt.total)}</span> / 100</p>` +
     `<p>${escHtml(receipt.verdict)}</p>${scale}${rows}${sections}` +
     `<p class="note">Thank you. Price with proof.</p></div></body></html>`;

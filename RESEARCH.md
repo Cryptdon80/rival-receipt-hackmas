@@ -46,5 +46,5 @@ There is no creativity score. The rubric is verified profit with rules complianc
 - New product, Context.dev used: map, scrape, brand and monitor are core, not decoration.
 - Completed payments: one checkout product, upfront prices, no invoices.
 - Profit protection: no ads until conversion is proven, cached API calls, low delivery cost.
-- Proof: separate product ID, TrustMRR, weekly exports, cost ledger in the prototype.
+- Proof: separate product ID, TrustMRR, weekly exports, cost ledger in the build.
 - Distribution: daily public receipt posts and direct niche samples. This is the weakest link and the main risk.

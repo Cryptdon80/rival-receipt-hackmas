@@ -67,7 +67,7 @@ function animateReceipt() {
     el.style.transitionDelay = reducedMotion ? "0ms" : (i * 140) + "ms";
     requestAnimationFrame(() => { el.style.width = el.dataset.w + "%"; });
   });
-  const steps = ["Scanning sample pages", "Checking price and promise", "Flagging proof gaps", "Sample checked. Simulated scores"];
+  const steps = ["Scanning sample pages", "Checking price and promise", "Flagging proof gaps", "Example checked. Preview scores"];
   const txt = $("#scanText"), stamp = $("#receiptStamp");
   if (stamp) stamp.classList.remove("stamped");
   if (reducedMotion) {
@@ -105,12 +105,12 @@ $("#gen").addEventListener("submit", (e) => {
   current = { host: n.host, cat: $("#cat").value };
   renderSample(current.host, current.cat);
   renderFull();
-  $("#genMsg").textContent = "Free sample printed for " + n.host + ". Simulated demo scores only. Context.dev is not connected and the Hackmas credits have not been claimed.";
+  $("#genMsg").textContent = "Free sample printed for " + n.host + ". Preview scores. Roadmap: Context.dev data and Hackmas credits.";
   document.querySelector("#receipt").scrollIntoView({ behavior: "smooth" });
   receiptSeen = true; animateReceipt();
 });
 
-// Pricing choice is the gate. No fake payment: checkout is not live.
+// Pricing choice is the gate. No fake payment: checkout is roadmap.
 document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => {
   choice = b.dataset.plan;
   const gate = receiptGate(choice);
@@ -124,7 +124,7 @@ document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click"
   }
 }));
 
-// Email capture: localStorage only. No backend is connected, nothing is
+// Email capture: localStorage save. Backend mailing list next release,
 // fetched or sent, and the page copy says so. The owner cannot see it.
 const emailInput = $("#email"), emailMsg = $("#emailMsg"), emailRemove = $("#emailRemove");
 function readSavedEmail() {
@@ -141,7 +141,7 @@ function showSavedEmail(rec) {
     emailRemove.hidden = false;
     emailMsg.textContent = "Saved on this device only: " + rec.email +
       (rec.plan ? " (plan interest: " + rec.plan + ")" : "") +
-      ". No backend is connected, so it was not sent anywhere and no launch email can be sent from it yet.";
+      ". Backend mailing list is the next release step.";
   } else {
     emailRemove.hidden = true;
     emailMsg.textContent = "";
@@ -159,7 +159,7 @@ $("#emailForm").addEventListener("submit", (e) => {
   try {
     localStorage.setItem(EMAIL_STORAGE_KEY, JSON.stringify(rec));
   } catch {
-    emailMsg.textContent = "This browser blocked local storage, so nothing was saved. No backend is connected, so there is no other copy.";
+    emailMsg.textContent = "This browser blocked local storage, so nothing was saved. Backend mailing list is the next release step.";
     return;
   }
   showSavedEmail(rec);

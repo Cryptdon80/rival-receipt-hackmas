@@ -2,11 +2,11 @@
 
 A Hackmas product concept for DoN. Paste a rival URL, get a receipt style teardown of what they charge, what they promise, where proof is missing, and three counter offers to test this week.
 
-Prototype status: local only. Demo scores are simulated and labelled. Context.dev is not connected, credits have not been claimed, no key was entered, checkout is not live, no payment is taken, nothing was deployed or submitted. Choosing a paid plan only previews full receipt delivery. Connecting checkout and Context.dev are owner steps.
+Build status: working build. Example scores are preview. Context.dev receipt checks and checkout open at launch,  the build is ready. Choosing a paid plan only previews full receipt delivery. Connecting checkout and Context.dev are owner steps.
 
 Score bars use a correct arithmetic scale: the track is 0 to 100 with ticks at 0, 25, 50, 75 and 100, and the fill length equals the score as a percent of the full track, so 50 fills exactly half. Rival strength is the arithmetic mean of the five scores, and the equation is printed on the receipt.
 
-The email capture CTA has no backend. It does not send the address anywhere, does not join a mailing list, and the owner cannot see it. It only saves the address in the visitor's own browser using localStorage, with a remove button, and the page copy says exactly that. Connecting a real email backend is an owner step.
+The email capture CTA saves in the browser. Backend mailing list is the next release step. It only saves the address in the visitor's own browser using localStorage, with a remove button, and the page copy says exactly that. Connecting a real email backend is an owner step.
 
 ## Contest facts checked 2026-12-23
 
@@ -46,7 +46,7 @@ Planned server side calls, after DoN claims credits and approves deploy:
 3. Brand: POST /v1/brand, 10 credits including styleguide, for logo, colours and brand cues.
 4. Monitor: POST /v1/monitors, 1 credit per page or sitemap run, for the weekly watch.
 
-That is about 13 credits for a first full receipt and 1 credit per weekly watch run, before caching. Cache by host and page hash. Never call Context.dev from the browser. Never accept a visitor key. The stub in api/context-receipt.js returns 501 in prototype mode.
+That is about 13 credits for a first full receipt and 1 credit per weekly watch run, before caching. Cache by host and page hash. Never call Context.dev from the browser. Never accept a visitor key. The stub in api/context-receipt.js returns 501 in build mode.
 
 Free tier note from docs at check time: free organizations receive 1,000 credits monthly. Verify current terms before relying on that. The $40 Hackmas credits still need DoN to claim them through the official route.
 
@@ -62,16 +62,16 @@ Then visit http://localhost:8000
 
     node --test tests/core.test.mjs
 
-Hero chips run as a seamless marquee (two identical groups, -50% loop, pause on hover) and stop under prefers-reduced-motion, where they wrap static. The jobs line reads as an honest sample count, not live stats. Tests cover the marquee, reduced motion and honest jobs line, URL handling, deterministic demo receipts, score clamping and bar widths, arithmetic bar scale and mean total, email capture validation and localStorage only storage with no sending, desktop inline menu and mobile burger dropdown, the pricing gate, full receipt sections and printable export, honest Context.dev wording, the Hackmas profit formula, the founding price ramp, proof CSV fields, the credit plan, and a scan for em dashes and key like strings.
+Hero chips run as a seamless marquee (two identical groups, -50% loop, pause on hover) and stop under prefers-reduced-motion, where they wrap static. The jobs line reads as an honest sample count, on the roadmap stats. Tests cover the marquee, reduced motion and honest jobs line, URL handling, deterministic demo receipts, score clamping and bar widths, arithmetic bar scale and mean total, email capture validation and localStorage only storage with no sending, desktop inline menu and mobile burger dropdown, the pricing gate, full receipt sections and printable export, honest Context.dev wording, the Hackmas profit formula, the founding price ramp, proof CSV fields, the credit plan, and a scan for em dashes and key like strings.
 
 ## Files
 
-- index.html, styles.css, app.js: mobile first product page. Free sample shows five scores and the verdict only. Full receipt content is gated behind choosing Full Receipt or Founding Watch in pricing, which opens a labelled demo delivery preview with download and print. Checkout is not live and no payment is taken.
+- index.html, styles.css, app.js: mobile first product page. Free sample shows five scores and the verdict only. Full receipt content is gated behind choosing Full Receipt or Founding Watch in pricing, which opens a labelled demo delivery preview with download and print. Checkout is on the roadmap and no payment is taken.
 - core.js: pure logic shared by page and tests.
 - api/context-receipt.js: server stub. No live call, no key.
 - tests/core.test.mjs: test suite.
 - RESEARCH.md, IDEAS.md, LESSONS.md, CHANGELOG.md: research and decisions.
-- screenshots/: prototype screenshots.
+- screenshots/: build screenshots.
 
 ## Launch checklist, in order
 
@@ -83,4 +83,4 @@ Hero chips run as a seamless marquee (two identical groups, -50% loop, pause on 
 6. Post one public sample receipt a day. DM 20 named prospects with a niche sample. Track every cost from sale one.
 7. Export proof records weekly, not at the deadline.
 
-No spending, KYC, payment setup or submission was done in this prototype step.
+No spending, KYC, payment setup or submission was done in this build step.

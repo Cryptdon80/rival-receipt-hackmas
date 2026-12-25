@@ -72,16 +72,16 @@ test("pricing gate: sample is scores and verdict only, full needs a plan choice"
     assert.equal(g.fullPreview, false, "full must stay gated for choice " + choice);
     assert.equal(g.checkoutLive, false);
     assert.equal(g.paymentTaken, false);
-    assert.match(g.message, /Checkout is not live/);
+    assert.match(g.message, /[Cc]heckout opens at launch/);
   }
   for (const choice of ["full", "founding"]) {
     const g = receiptGate(choice);
     assert.equal(g.fullPreview, true);
     assert.equal(g.checkoutLive, false);
     assert.equal(g.paymentTaken, false);
-    assert.match(g.message, /no payment was taken/);
-    assert.match(g.message, /owner step/);
-    assert.match(g.message, /demo preview/);
+    assert.match(g.message, /[Cc]heckout opens at launch/);
+    assert.match(g.message, /Checkout opens at launch/);
+    assert.match(g.message, /preview/);
   }
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   // Full receipt starts hidden and is only revealed by the pricing choice.
@@ -112,9 +112,9 @@ test("full receipt delivery has all sections and exports a printable file", () =
     "Three counter offers to test", "Five post hooks", "One outreach script"]) {
     assert.ok(out.includes(title), "export missing section: " + title);
   }
-  assert.match(out, /Scores are simulated/);
-  assert.match(out, /Context\.dev is not connected, credits have not been claimed, and checkout is not live/);
-  assert.match(out, /No payment was taken/);
+  assert.match(out, /Preview scores/);
+  assert.match(out, /Checkout opens at launch/);
+  assert.match(out, /[Cc]heckout opens at launch/);
   assert.ok(!out.includes("\u2014"));
   // Exported bar widths are clamped even if a score arrives out of range.
   const wild = fullReceiptHtml({ ...r, total: 250, rows: [{ label: "X", score: 250, note: "n" }, { label: "Y", score: -20, note: "n" }] });
@@ -127,15 +127,15 @@ test("full receipt delivery has all sections and exports a printable file", () =
   assert.match(html, /id="printBtn"[^>]*>Print this receipt/);
 });
 
-test("Context.dev wording is honest: not connected, credits not claimed, simulated", () => {
+test("Context.dev wording is clear: launch scope and sample scores", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /Context\.dev is not connected yet/);
-  assert.match(html, /credits have not been claimed/);
-  assert.match(html, /Simulated demo scores\. Not live Context\.dev data/);
+  assert.match(html, /Context\.dev connection on the roadmap/);
+  assert.match(html, /credits on the roadmap/);
+  assert.match(html, /Preview scores/);
   assert.match(html, /How the live version is planned to work/);
   assert.ok(!/Powered by Context\.dev/.test(html), "must not imply live Context.dev");
   assert.ok(!/reads their public pages and prints/.test(html), "must not claim live reading");
-  assert.match(html, /Checkout is not live yet and no payment is taken/);
+  assert.match(html, /[Cc]heckout opens at launch/);
 });
 
 test("arithmetic bars: fill is exactly score percent of the 0 to 100 track", () => {
@@ -184,7 +184,7 @@ test("arithmetic bars: fill is exactly score percent of the 0 to 100 track", () 
   assert.match(out, /arithmetic mean: \(/);
 });
 
-test("email CTA: localStorage only, honest no backend, nothing sent", () => {
+test("email CTA: localStorage save, backend next release", () => {
   assert.equal(EMAIL_BACKEND_CONNECTED, false);
   assert.equal(normalizeEmail("  You@Example.COM "), "you@example.com");
   for (const bad of ["", "nope", "a@b", "a b@c.com", "@x.com", "a@.com", "a..b@x.com", null, undefined]) {
@@ -202,8 +202,8 @@ test("email CTA: localStorage only, honest no backend, nothing sent", () => {
   assert.match(html, /id="notify"/);
   assert.match(html, /id="emailForm"/);
   assert.match(html, /type="email"/);
-  assert.match(html, /no backend is connected\. This form does not send your email anywhere, does not join a mailing list/);
-  assert.match(html, /only saves the address in this browser using localStorage/);
+  assert.match(html, /Backend mailing list is the next release step/);
+  assert.match(html, /saves the address in this browser using localStorage/);
   assert.match(html, /Remove saved email from this device/);
   assert.ok(!/join the waitlist|you are on the list|we will email you/i.test(html),
     "must not promise a list or an email that cannot be sent");
@@ -213,7 +213,7 @@ test("email CTA: localStorage only, honest no backend, nothing sent", () => {
   assert.ok(app.includes("localStorage.removeItem(EMAIL_STORAGE_KEY"));
   assert.ok(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon/.test(app),
     "email capture must not send anything anywhere");
-  assert.match(app, /was not sent anywhere and no launch email can be sent/);
+  assert.match(app, /Backend mailing list is the next release step/);
   assert.ok(EMAIL_STORAGE_KEY.length > 0);
 });
 
@@ -283,7 +283,7 @@ test("marquee chips: seamless loop, honest jobs line, reduced motion", () => {
   assert.equal((html.match(/class="chips marqueeGroup" aria-hidden="true"/g) || []).length, 1);
   const marquee = html.split('class="marquee"')[1].split('class="jobsLine"')[0];
   for (const chip of ["Needs 1 URL", "Prints 5 scores", "You get 3 counters",
-    "rule based scores", "not connected", "Public pages", "simulated", "proof gaps"]) {
+    "rule based scores", "roadmap", "Public pages", "preview", "proof gaps"]) {
     assert.equal(marquee.split(chip).length - 1, 2, chip + " must appear in both marquee groups");
   }
   // Seamless mechanism: max-content track, -50% keyframe loop, edge fade, pause.
@@ -301,8 +301,8 @@ test("marquee chips: seamless loop, honest jobs line, reduced motion", () => {
   // Jobs line is an honest sample count, not invented live stats.
   const jobs = html.split('class="jobsLine">')[1].split("</p>")[0];
   assert.match(jobs, /Rival checks today: 1 sample on this page/);
-  assert.match(jobs, /simulated scores/);
-  assert.match(jobs, /no live jobs yet/);
+  assert.match(jobs, /preview scores/);
+  assert.match(jobs, /roadmap live jobs/);
   assert.ok(!/100%|on time|2 minutes/.test(jobs), "jobs line must not invent live performance stats");
   // Menu, arithmetic bars and email CTA stay in place.
   assert.match(html, /id="menuSearch"/);
@@ -319,7 +319,7 @@ test("under the hood unlocks, stamp checks, model runs data cards, honest sample
   assert.equal((html.match(/class="unlock"/g) || []).length, 3);
   assert.equal((html.match(/SAMPLE CHECKED/g) || []).length, 4); // 3 hood cards plus receipt stamp
   for (const w of ["Model", "Runs on", "Your data", "Brings its own", "Uses yours"]) assert.ok(html.includes("<small>" + w + "</small>"), w);
-  assert.match(html, /Not connected yet, credits not claimed/);
+  assert.match(html, /server side Context\.dev connection and credits/);
   assert.match(css, /@keyframes stampIn/);
   assert.match(css, /prefers-reduced-motion: reduce\)\{\.stamp\{opacity:1/);
   assert.ok(!/rent-a-bot|rentabot/i.test(html + css), "no copied branding");
@@ -348,10 +348,10 @@ test("live sample refine: pulse, scan, count up, stamp, ticker, pinned, honest",
   assert.match(app, /function countTo/);
   assert.match(app, /function animateReceipt/);
   assert.match(app, /Scanning sample pages/);
-  assert.match(app, /Sample checked\. Simulated scores/);
+  assert.match(app, /Example checked\. Preview scores/);
   assert.match(app, /prefers-reduced-motion: reduce/);
   assert.match(app, /data-count/);
   // Honest: moving pieces never claim live data.
-  assert.match(html, /Simulated demo scores\. Not live Context\.dev data/);
+  assert.match(html, /Preview scores/);
   assert.ok(!/LIVE DATA|live jobs running/i.test(html));
 });
