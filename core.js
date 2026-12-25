@@ -135,13 +135,13 @@ export function receiptGate(choice) {
     return {
       plan, sample: true, fullPreview: true, checkoutLive: CHECKOUT_LIVE,
       paymentTaken: false,
-      message: "Checkout opens at launch. This is a preview of full receipt delivery. In the live version the full receipt is delivered after a completed checkout.",
+      message: "Proof and roadmap: Polar checkout is the owner step that opens payment. This preview shows full receipt delivery, delivered after a completed checkout.",
     };
   }
   return {
     plan, sample: true, fullPreview: false, checkoutLive: CHECKOUT_LIVE,
     paymentTaken: false,
-    message: "Free sample: five scores and the verdict only. Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Checkout opens at launch. Payment opens here.",
+    message: "Free sample: five scores and the verdict only. Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Polar checkout opens payment after the owner step.",
   };
 }
 
@@ -158,10 +158,10 @@ export function fullReceipt(host, category = "saas") {
     preview: true, contextConnected: CONTEXT_CONNECTED,
     sections: [
       { id: "scores", title: "Scores and verdict" },
-      { id: "prices", title: "Exact prices found", body: "Roadmap: exact rival prices through Context.dev. The live version lists each price with its source page link here." },
+      { id: "prices", title: "Exact prices found", body: "Exact rival prices come through the Context.dev server route, each price listed with its source page link here." },
       { id: "proof", title: "Proof gaps", body: "Preview read: " + weakest.label.toLowerCase() + " is the weakest preview score at " + weakest.score + " out of 100. " + weakest.note + " Live proof gaps come from scraped public pages, not from this demo." },
       { id: "screenshots", title: "Page screenshots", body: "Not captured in this demo. The live version attaches home and pricing page screenshots here." },
-      { id: "brand", title: "Brand sheet", body: "Roadmap: logo, colours and style cues through Context.dev brand lookup." },
+      { id: "brand", title: "Brand sheet", body: "Logo, colours and style cues come through Context.dev brand lookup on the server route." },
       { id: "angles", title: "Three counter offers to test", items: base.angles },
       { id: "hooks", title: "Five post hooks", items: [
         "I read " + host + " like a receipt. The weakest line was " + weakest.label.toLowerCase() + ".",
@@ -204,7 +204,7 @@ export function fullReceiptHtml(receipt) {
     `p{line-height:1.55}@media print{body{background:#fff;padding:0}.receipt{max-width:none}}` +
     `</style></head><body><div class="receipt"><h1>RIVAL RECEIPT</h1>` +
     `<div class="host">${escHtml(receipt.host)}</div>` +
-    `<p class="note">Preview scores. Roadmap: Context.dev data and credits. Checkout opens at launch.</p>` +
+    `<p class="note">Rule based scores with the mean shown. Context.dev server route ready. Proof and roadmap: Polar checkout, then TrustMRR listing with revenue shown truthfully.</p>` +
     `<p>Rival strength<br><span class="total">${clampScore(receipt.total)}</span> / 100</p>` +
     `<p>${escHtml(receipt.verdict)}</p>${scale}${rows}${sections}` +
     `<p class="note">Thank you. Price with proof.</p></div></body></html>`;

@@ -6,7 +6,7 @@ let choice = null;
 function rowHtml(x) {
   const score = clampScore(x.score);
   // Fill width is the score itself as a percent of the 0 to 100 track.
-  return `<div class="rRow"><div class="rRowTop"><span>${x.label}</span><span><b class="countNum" data-count="${score}">0</b> / 100</span></div>
+  return `<div class="rRow"><div class="rRowTop"><span>${x.label}</span><span><b class="countNum" data-count="${score}">${score}</b> / 100</span></div>
      <div class="bar" role="meter" aria-label="${x.label} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}" data-score="${score}"><i data-w="${barWidthPercent(score)}" style="width:0%"></i></div><p>${x.note}</p></div>`;
 }
 
@@ -15,7 +15,7 @@ function renderSample(host, cat) {
   const r = demoReceipt(host, cat);
   $("#rHost").textContent = r.host;
   $("#rTotal").dataset.count = clampScore(r.total);
-  $("#rTotal").textContent = receiptSeen || reducedMotion ? clampScore(r.total) : 0;
+  $("#rTotal").textContent = clampScore(r.total);
   $("#rVerdict").textContent = r.verdict;
   $("#rMean").textContent = "Rival strength is the arithmetic mean: " + meanEquation(r.rows);
   $("#rRows").innerHTML = r.rows.map(rowHtml).join("");
@@ -61,8 +61,8 @@ function animateReceipt() {
   card.classList.remove("scanning", "scanDone");
   void card.offsetWidth;
   const total = Number($("#rTotal").dataset.count || $("#rTotal").textContent) || 0;
-  countTo($("#rTotal"), total, 1100);
-  document.querySelectorAll("#rRows .countNum").forEach((el, i) => countTo(el, Number(el.dataset.count) || 0, 800 + i * 140));
+  $("#rTotal").textContent = total;
+  document.querySelectorAll("#rRows .countNum").forEach(el => { el.textContent = el.dataset.count; });
   document.querySelectorAll("#rRows .bar i").forEach((el, i) => {
     el.style.transitionDelay = reducedMotion ? "0ms" : (i * 140) + "ms";
     requestAnimationFrame(() => { el.style.width = el.dataset.w + "%"; });
@@ -105,7 +105,7 @@ $("#gen").addEventListener("submit", (e) => {
   current = { host: n.host, cat: $("#cat").value };
   renderSample(current.host, current.cat);
   renderFull();
-  $("#genMsg").textContent = "Free sample printed for " + n.host + ". Preview scores. Roadmap: Context.dev data and Hackmas credits.";
+  $("#genMsg").textContent = "Free sample printed for " + n.host + ". Rule based scores shown with their mean. Context.dev server route reads public pages once the owner key is set in Vercel env.";
   document.querySelector("#receipt").scrollIntoView({ behavior: "smooth" });
   receiptSeen = true; animateReceipt();
 });

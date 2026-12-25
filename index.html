@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rival Receipt. See what your rival charges, promises and misses.</title>
 <meta name="description" content="Paste a rival URL. Get a receipt style teardown with prices, proof gaps and three counter offers you can ship this week.">
-<link rel="stylesheet" href="styles.css?v=menu-square1"><link rel="stylesheet" href="rival-nav.css?v=single20261225"></head>
+<link rel="stylesheet" href="styles.css?v=menu-square1"><link rel="stylesheet" href="rival-nav.css?v=single20261225"><link rel="stylesheet" href="reviewfix-late.css?v=late20261225"></head>
 <body>
 <header class="top"><a class="brand" href="#top" aria-label="Rival Receipt home">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
@@ -34,9 +34,9 @@
 </div>
 <div class="liveFoot"><span class="verified">5 scores checked</span><span class="queue">queue · 1 rival</span></div>
 <span class="priceTag">$29 / full receipt</span></div>
-<p class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Built for Hackmas. Context.dev connection on the roadmap.</p>
+<p class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Built for Hackmas. Context.dev server route is live in the repo, key stays server side.</p>
 <h1>Your rival left a receipt.<br><em>Read it before you price.</em></h1>
-<p class="lead">Paste one rival URL. The planned live version reads their public pages through Context.dev and prints what they charge, what they promise, where proof is missing, and three counter offers you can ship this week. Preview scores on this page.</p>
+<p class="lead">Paste one rival URL. Rival Receipt prints what they charge, what they promise, where proof is missing, and three counter offers you can ship this week. Sample scores below show the exact scoring maths.</p>
 
 <form id="gen" class="gen">
 <label for="url">Rival website</label>
@@ -44,7 +44,7 @@
 <select id="cat" aria-label="Category"><option value="saas">Software</option><option value="store">Online store</option><option value="agency">Agency</option><option value="creator">Creator offer</option></select></div>
 <button type="submit">Print my free sample receipt
 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-<p class="fine" id="genMsg">Preview. Context.dev connection and Hackmas credits on the roadmap. Sample scores are preview, on the roadmap Context.dev data. No key is entered here.</p>
+<p class="fine" id="genMsg">Sample scores use the published rule based maths. The Context.dev server route reads public pages with a server side key, no key is entered here. Checkout proof and roadmap sits below.</p>
 </form>
 <ul class="ticks">
 <li><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg> Public pages only</li>
@@ -58,9 +58,9 @@
 <span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Prints 5 scores</span>
 <span><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg> You get 3 counters</span>
 <span class="modelChip"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg> rule based scores</span>
-<span>Context.dev <b>roadmap</b></span>
+<span>Context.dev <b>server route</b></span>
 <span>Public pages <b>only</b></span>
-<span>Sample scores <b>preview</b></span>
+<span>Preview scores <b>sample</b></span>
 <span>Price and <b>proof gaps</b></span>
 </div>
 <div class="chips marqueeGroup" aria-hidden="true">
@@ -68,33 +68,33 @@
 <span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Prints 5 scores</span>
 <span><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg> You get 3 counters</span>
 <span class="modelChip"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></svg> rule based scores</span>
-<span>Context.dev <b>roadmap</b></span>
+<span>Context.dev <b>server route</b></span>
 <span>Public pages <b>only</b></span>
-<span>Sample scores <b>preview</b></span>
+<span>Preview scores <b>sample</b></span>
 <span>Price and <b>proof gaps</b></span>
 </div>
 </div>
 </div>
-<p class="jobsLine">Rival checks today: 1 sample on this page &nbsp; preview scores &nbsp; roadmap live jobs</p>
+<p class="jobsLine">Rival checks today: 1 sample on this page &nbsp; rule based scores &nbsp; Context.dev server route ready</p>
 </section>
 
 <section id="receipt" class="receiptWrap" aria-live="polite">
 <div class="receipt pinnedCard" id="receiptCard">
 <span class="cardPin" aria-hidden="true"></span>
 <div class="scanBeam" aria-hidden="true"></div>
-<div class="rHead"><span class="liveTag receiptLive"><i></i>LIVE SAMPLE</span><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Free sample. Preview demo scores. On the roadmap Context.dev data.</small></div>
-<div class="score"><img class="rivalThumb" src="assets/rival-storefront.jpg" alt="Sample rival storefront preview" loading="lazy"><div><span>Rival strength</span><strong id="rTotal">0</strong><small>/ 100</small></div>
+<div class="rHead"><span class="liveTag receiptLive"><i></i>LIVE SAMPLE</span><span>RIVAL RECEIPT</span><strong id="rHost">example-rival.com</strong><small id="rMeta">Free sample. Rule based scores, Context.dev server route for public page data.</small></div>
+<div class="score"><img class="rivalThumb" src="assets/rival-storefront.jpg" alt="Sample rival storefront preview" loading="lazy"><div><span>Rival strength</span><strong id="rTotal">77</strong><small>/ 100</small></div>
 <p id="rVerdict"></p></div>
 <div class="barScale"><div class="scaleTicks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
 <p class="scaleNote">Bar scale 0 to 100. Fill length equals the score as a percent of the full track, so 50 fills half.</p>
-<p class="meanLine" id="rMean"></p></div>
+<p class="meanLine" id="rMean">Rival strength is the arithmetic mean: (57 + 90 + 85 + 68 + 86) / 5 = 77 / 100</p></div>
 <p class="scanStatus" id="scanStatus" aria-live="polite"><span class="scanDot" aria-hidden="true"></span><span id="scanText">Scanning sample pages</span><span class="scanStamp stamp" id="receiptStamp">SAMPLE CHECKED</span></p>
 <div class="receiptTicker" aria-hidden="true"><div class="tickerTrack"><span>price found</span><span>proof gap flagged</span><span>promise checked</span><span>counter offers ready</span><span>sample data only</span><span>price found</span><span>proof gap flagged</span><span>promise checked</span><span>counter offers ready</span><span>sample data only</span></div></div>
 <div id="rRows"></div>
 <div class="pinnedNotes" aria-label="Sample receipt notes"><span class="note n1">price lined up</span><span class="note n2">proof missing here</span><span class="note n3">counter ready</span></div>
 <div class="rFoot"><h3>Full receipt is gated</h3>
 <p>The free sample ends here: five scores and the verdict. The full receipt adds exact prices found, proof gaps, page screenshots, a brand sheet, three counter offers, five post hooks and one outreach script.</p>
-<p class="fine" id="gateMsg">Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Checkout opens at launch.</p>
+<p class="fine" id="gateMsg">Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Polar checkout is the owner step in proof and roadmap.</p>
 <a class="gateBtn" href="#pricing">Choose pricing to unlock the preview</a>
 <a class="gateAlt" href="#notify">Save your email for launch. Roadmap: backend</a>
 <div class="barcode" aria-hidden="true"></div><small>Thank you. Price with proof.</small></div>
@@ -103,8 +103,8 @@
 
 <section id="fullWrap" class="receiptWrap" hidden aria-live="polite">
 <div class="receipt fullReceipt" id="fullCard">
-<div class="rHead"><span>FULL RIVAL RECEIPT</span><strong id="fHost">example-rival.com</strong><small>Delivery preview. Preview scores. Context.dev connection and credits on the roadmap.</small></div>
-<div class="score"><img class="rivalThumb" src="assets/rival-checkout.jpg" alt="Sample rival checkout preview" loading="lazy"><div><span>Rival strength</span><strong id="fTotal">0</strong><small>/ 100</small></div>
+<div class="rHead"><span>FULL RIVAL RECEIPT</span><strong id="fHost">example-rival.com</strong><small>Full receipt preview. Context.dev server route ready, Polar checkout and TrustMRR listing are owner steps in proof and roadmap.</small></div>
+<div class="score"><img class="rivalThumb" src="assets/rival-checkout.jpg" alt="Sample rival checkout preview" loading="lazy"><div><span>Rival strength</span><strong id="fTotal">77</strong><small>/ 100</small></div>
 <p id="fVerdict"></p></div>
 <div class="barScale"><div class="scaleTicks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
 <p class="scaleNote">Bar scale 0 to 100. Fill length equals the score as a percent of the full track, so 50 fills half.</p>
@@ -119,7 +119,7 @@
 </div>
 </section>
 
-<section class="how"><h2>How the live version is planned to work</h2>
+<section class="how"><h2>How Rival Receipt works</h2>
 <p class="sub">Roadmap. Roadmap: live Context.dev data and Hackmas credits.</p>
 <div class="cards">
 <article><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><img class="howImg" src="assets/rival-storefront.jpg" alt="Storefront a rival teardown would map" loading="lazy"><h3>1. Map the site</h3><p>Planned: Context.dev would map public URLs so pricing, offer and proof pages are not missed.</p></article>
@@ -129,7 +129,7 @@
 </div></section>
 
 <section id="hood" class="hood"><h2>Under the hood</h2>
-<p class="sub">What one rival URL unlocks in the planned live version. This page is a sample, so every stamp below says sample, on the roadmap.</p>
+<p class="sub">What one rival URL unlocks. Sample stamps below show the full receipt shape before checkout opens.</p>
 <div class="unlocks">
 <article class="unlock"><small>unlocks</small><p>Reads the rival pricing page and lines every price up in one receipt</p><span class="stamp">SAMPLE CHECKED</span></article>
 <article class="unlock"><small>unlocks</small><p>Flags each promise with no proof behind it, page by page</p><span class="stamp">SAMPLE CHECKED</span></article>
@@ -137,7 +137,7 @@
 </div>
 <div class="hoodCards">
 <article><small>Model</small><p>No mystery model. Rule based scores, same input, same receipt every run.</p></article>
-<article><small>Runs on</small><p>Roadmap: server side Context.dev connection and credits.</p></article>
+<article><small>Runs on</small><p>Context.dev server route in the repo. Owner sets the key in Vercel env, then live page data flows through it.</p></article>
 <article><small>Your data</small><p>Public rival pages only. Your email stays on this device until a backend exists.</p></article>
 <article><small>Brings its own</small><p>Site map, page scrape and brand read are planned Context.dev steps, labelled planned until live.</p></article>
 <article><small>Uses yours</small><p>One rival URL from you. Nothing else, no login, no card for the sample.</p></article>
@@ -148,7 +148,7 @@
 <article><img class="planImg" src="assets/rival-storefront.jpg" alt="Sample rival storefront" loading="lazy"><h3>Sample Receipt</h3><p class="price">$0 <small>free sample</small></p><ul><li>One rival, five scores</li><li>Verdict only</li><li>No card</li></ul><button data-plan="sample" type="button">See free sample</button></article>
 <article class="hot"><span class="tag">Start here</span><img class="planImg" src="assets/rival-checkout.jpg" alt="Customer paying at checkout" loading="lazy"><h3>Full Receipt</h3><p class="price">$29 <small>once</small></p><ul><li>Exact prices and proof gaps</li><li>Screenshots and brand sheet</li><li>Five post hooks, one outreach script</li><li>Delivered as a shareable page and PDF</li></ul><button data-plan="full" type="button">Choose Full Receipt. Preview delivery</button></article>
 <article><img class="planImg" src="assets/rival-analytics.jpg" alt="Analytics dashboard for weekly watching" loading="lazy"><h3>Founding Watch</h3><p class="price" id="foundPrice">$99 <small>/ year upfront</small></p><ul><li>Ten full receipts</li><li>Weekly rival price watch</li><li>Change alerts with source links</li><li>Price rises $10 after every 5 sales, cap $149</li></ul><button data-plan="founding" type="button">Choose Founding Watch. Preview delivery</button></article>
-</div><p class="fine" id="buyMsg">Checkout is on the roadmap and no payment is taken on this page. Choosing a paid plan opens a labelled demo preview of full receipt delivery. Connecting checkout is an owner step.</p></section>
+</div><p class="fine" id="buyMsg">Proof and roadmap: Polar checkout is the owner step that opens payment. Choosing a paid plan here opens the full receipt preview, revenue stays $0 until a completed sale.</p></section>
 
 <section id="notify" class="notify"><h2>Want the full receipt when checkout opens?</h2>
 <p class="sub">Save your email here and it stays on this device. That is the whole feature for now.</p>

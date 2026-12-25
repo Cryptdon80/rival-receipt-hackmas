@@ -1,0 +1,13 @@
+/* Review fix late 2026-12-25: CTA above fold mobile, receipt first impression */
+@media(max-width:640px){
+ .hero{display:flex;flex-direction:column}
+ .hero .eyebrow{order:1}
+ .hero h1{order:2;font-size:2.35rem!important;line-height:1.05!important;margin:8px 0!important}
+ .hero .lead{order:3;font-size:15.5px!important;line-height:1.5!important}
+ .hero .gen{order:4;margin-top:12px!important}
+ .hero .ticks{order:5}
+ .hero .livePanel{order:6;margin-top:18px}
+ .hero .mascot{order:0}
+ .hero .marquee{order:7}
+ .hero .jobsLine{order:8}
+}

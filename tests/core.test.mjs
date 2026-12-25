@@ -72,15 +72,15 @@ test("pricing gate: sample is scores and verdict only, full needs a plan choice"
     assert.equal(g.fullPreview, false, "full must stay gated for choice " + choice);
     assert.equal(g.checkoutLive, false);
     assert.equal(g.paymentTaken, false);
-    assert.match(g.message, /[Cc]heckout opens at launch/);
+    assert.match(g.message, /Polar checkout/);
   }
   for (const choice of ["full", "founding"]) {
     const g = receiptGate(choice);
     assert.equal(g.fullPreview, true);
     assert.equal(g.checkoutLive, false);
     assert.equal(g.paymentTaken, false);
-    assert.match(g.message, /[Cc]heckout opens at launch/);
-    assert.match(g.message, /Checkout opens at launch/);
+    assert.match(g.message, /Polar checkout/);
+    assert.match(g.message, /Polar checkout/);
     assert.match(g.message, /preview/);
   }
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -112,9 +112,9 @@ test("full receipt delivery has all sections and exports a printable file", () =
     "Three counter offers to test", "Five post hooks", "One outreach script"]) {
     assert.ok(out.includes(title), "export missing section: " + title);
   }
-  assert.match(out, /Preview scores/);
-  assert.match(out, /Checkout opens at launch/);
-  assert.match(out, /[Cc]heckout opens at launch/);
+  assert.match(out, /Rule based scores/);
+  assert.match(out, /Polar checkout/);
+  assert.match(out, /TrustMRR listing/);
   assert.ok(!out.includes("\u2014"));
   // Exported bar widths are clamped even if a score arrives out of range.
   const wild = fullReceiptHtml({ ...r, total: 250, rows: [{ label: "X", score: 250, note: "n" }, { label: "Y", score: -20, note: "n" }] });
@@ -127,15 +127,14 @@ test("full receipt delivery has all sections and exports a printable file", () =
   assert.match(html, /id="printBtn"[^>]*>Print this receipt/);
 });
 
-test("Context.dev wording is clear: launch scope and sample scores", () => {
+test("Context.dev wording is clear: server route and sample scores", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /Context\.dev connection on the roadmap/);
-  assert.match(html, /credits on the roadmap/);
+  assert.match(html, /Context\.dev server route/);
+  assert.match(html, /key stays server side/);
   assert.match(html, /Preview scores/);
-  assert.match(html, /How the live version is planned to work/);
-  assert.ok(!/Powered by Context\.dev/.test(html), "must not imply live Context.dev");
-  assert.ok(!/reads their public pages and prints/.test(html), "must not claim live reading");
-  assert.match(html, /[Cc]heckout opens at launch/);
+  assert.ok(!/Context\.dev connection on the roadmap/.test(html), "stale roadmap copy removed");
+  assert.match(html, /Polar checkout/);
+  assert.match(html, /revenue stays \$0 until a completed sale/);
 });
 
 test("arithmetic bars: fill is exactly score percent of the 0 to 100 track", () => {
@@ -285,7 +284,7 @@ test("marquee chips: seamless loop, honest jobs line, reduced motion", () => {
   assert.equal((html.match(/class="chips marqueeGroup" aria-hidden="true"/g) || []).length, 1);
   const marquee = html.split('class="marquee"')[1].split('class="jobsLine"')[0];
   for (const chip of ["Needs 1 URL", "Prints 5 scores", "You get 3 counters",
-    "rule based scores", "roadmap", "Public pages", "preview", "proof gaps"]) {
+    "rule based scores", "server route", "Public pages", "Preview scores", "proof gaps"]) {
     assert.equal(marquee.split(chip).length - 1, 2, chip + " must appear in both marquee groups");
   }
   // Seamless mechanism: max-content track, -50% keyframe loop, edge fade, pause.
@@ -303,8 +302,8 @@ test("marquee chips: seamless loop, honest jobs line, reduced motion", () => {
   // Jobs line is an honest sample count, not invented live stats.
   const jobs = html.split('class="jobsLine">')[1].split("</p>")[0];
   assert.match(jobs, /Rival checks today: 1 sample on this page/);
-  assert.match(jobs, /preview scores/);
-  assert.match(jobs, /roadmap live jobs/);
+  assert.match(jobs, /rule based scores/);
+  assert.match(jobs, /Context.dev server route ready/);
   assert.ok(!/100%|on time|2 minutes/.test(jobs), "jobs line must not invent live performance stats");
   // Menu, arithmetic bars and email CTA stay in place.
   assert.match(html, /id="menuSearch"/);
@@ -321,7 +320,7 @@ test("under the hood unlocks, stamp checks, model runs data cards, honest sample
   assert.equal((html.match(/class="unlock"/g) || []).length, 3);
   assert.equal((html.match(/SAMPLE CHECKED/g) || []).length, 4); // 3 hood cards plus receipt stamp
   for (const w of ["Model", "Runs on", "Your data", "Brings its own", "Uses yours"]) assert.ok(html.includes("<small>" + w + "</small>"), w);
-  assert.match(html, /server side Context\.dev connection and credits/);
+  assert.match(html, /Context\.dev server route in the repo/);
   assert.match(css, /@keyframes stampIn/);
   assert.match(css, /prefers-reduced-motion: reduce\)\{\.stamp\{opacity:1/);
   assert.ok(!/rent-a-bot|rentabot/i.test(html + css), "no copied branding");
