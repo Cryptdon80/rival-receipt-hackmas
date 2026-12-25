@@ -1,7 +1,8 @@
-name: Deploy nav15 zip
+name: Deploy rival navfix zip
 on:
   push:
-    paths: ["rival-nav15-floating.zip"]
+    paths: ["rival-nav-fix.zip"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -9,12 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract nav15 zip over site files
+      - name: Extract navfix zip over site files
         run: |
-          unzip -o rival-nav15-floating.zip
-          rm rival-nav15-floating.zip
+          set -e
+          mkdir -p /tmp/x
+          unzip -o -q rival-nav-fix.zip -d /tmp/x
+          SRC=/tmp/x
+          if [ ! -e /tmp/x/index.html ] && [ $(find /tmp/x -mindepth 1 -maxdepth 1 | wc -l) -eq 1 ]; then D=$(find /tmp/x -mindepth 1 -maxdepth 1 -type d); if [ -n "$D" ]; then SRC="$D"; fi; fi
+          rm -rf "$SRC/.git" "$SRC/.github" "$SRC/__MACOSX"
+          cp -a "$SRC"/. .
+          rm -rf __MACOSX rival-nav-fix.zip
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Deploy nav15 floating navigation" || echo "No changes"
-          git push
+          git diff --cached --quiet || (git commit -m "Deploy rival navfix" && git push)
