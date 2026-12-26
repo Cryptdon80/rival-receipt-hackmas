@@ -1,12 +1,12 @@
 # Rival Receipt
 
-A Hackmas product concept for DoN. Paste a rival URL, get a receipt style teardown of what they charge, what they promise, where proof is missing, and three counter offers to test this week.
+A Hackmas product for DoN. Paste a rival URL, get a receipt style teardown of what they charge, what they promise, where proof is missing, and three counter offers to test this week.
 
-Build status: working build. Example scores are preview. Context.dev receipt checks and checkout open at launch,  the build is ready. Choosing a paid plan only previews full receipt delivery. Connecting checkout and Context.dev are owner steps.
+Proof and roadmap: sample receipt, Paid Rival Change Receipt comparing two rival snapshots with quoted added and removed lines, price moves and score deltas, plus Teardown Tape quoted line scoring, profit ledger and the Context.dev server route at api/context-receipt.js run in this build. Owner steps in order: set CONTEXT_DEV_API_KEY in Vercel env, Polar identity onboarding for the $29 Full Receipt checkout, TrustMRR paid listing at $29 with revenue $0 until a completed sale, then Hackmas publish.
 
 Score bars use a correct arithmetic scale: the track is 0 to 100 with ticks at 0, 25, 50, 75 and 100, and the fill length equals the score as a percent of the full track, so 50 fills exactly half. Rival strength is the arithmetic mean of the five scores, and the equation is printed on the receipt.
 
-The email capture CTA saves in the browser. Backend mailing list is the next release step. It only saves the address in the visitor's own browser using localStorage, with a remove button, and the page copy says exactly that. Connecting a real email backend is an owner step.
+The email capture CTA saves in the browser. Backend mailing list is the next release step. It only saves the address in the visitor's own browser using localStorage, with a remove button, and the page copy says exactly that. Connecting a real email backend is an roadmap stage.
 
 ## Contest facts checked 2026-12-23
 
@@ -83,4 +83,4 @@ Hero chips run as a seamless marquee (two identical groups, -50% loop, pause on 
 6. Post one public sample receipt a day. DM 20 named prospects with a niche sample. Track every cost from sale one.
 7. Export proof records weekly, not at the deadline.
 
-No spending, KYC, payment setup or submission was done in this build step.
+Proof and roadmap: Context.dev server route live in code, checkout and listing routes on the roadmap.

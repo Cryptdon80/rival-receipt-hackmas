@@ -40,3 +40,9 @@ Rival redesign rent-a-bot style pinned cream cards.
 - LIVE SAMPLE pulse on hero and receipt, scanning beam over photo and receipt, scan status steps, count up total and row scores with bars filling to exact percent, SAMPLE CHECKED stamp, receipt ticker marquee, pinned card pin and pinned notes. Sample labels kept everywhere. Reduced motion stops pulse, scan, ticker and count animation.
 
 - 2026-12-25: single following receipt bar replaces two row floating pills. Brand left, icon links and Print CTA in one row on desktop, Menu pill and receipt sheet on mobile, header follows deep scroll, single active link.
+
+## Elite 2026-12-26
+- Paid Rival Change Receipt signature product, Teardown Tape engine: two snapshots in, added and removed lines quoted, price moves named, score deltas, paid pack preview with Polar and TrustMRR roadmap stages and revenue $0. Tape: paste rival page text or fetch it through the Context.dev server route, every score point traces to a quoted line or a named missing line, counter move per row, tape JSON copy.
+- Checkout waitlist preview and launch status on the page: Polar identity onboarding roadmap stage, TrustMRR paid listing $29 after Polar, revenue $0 until a completed sale.
+- Theme switch before Menu, persisted, readable dark with cream receipt paper preserved.
+- Proof and roadmap copy sweep in How it works and Launch plan.

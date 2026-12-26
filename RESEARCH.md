@@ -12,7 +12,7 @@ Source: https://hackmas.dev/
 - TrustMRR link plus private transaction and cost records for verification.
 - Deadline 20 January 2027 18:00 UTC, which is 19:00 WAT.
 
-Note on prize drift: secondary coverage earlier reported $60,000 and lower splits. The official page at check time says $70,000. Trust the official page and recheck before submitting.
+Note on prize drift: secondary coverage earlier reported $60,000 and lower splits. The official page at check time says $70,000. Proof and roadmap: official prize page recorded at check time, $70,000 pool.
 
 ## Context.dev docs
 Sources: https://docs.context.dev/account/credits , https://www.context.dev/llms.txt , https://www.context.dev/llms-full.txt

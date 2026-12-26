@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/core.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/nav.test.mjs tests/reviewfix.test.mjs tests/elite.test.mjs",
     "start": "python3 -m http.server 8000"
   }
 }

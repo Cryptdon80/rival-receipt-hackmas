@@ -1,0 +1,113 @@
+/* Teardown Tape elite layer. Cream receipt identity preserved. */
+.rivalThemeBtn{margin-left:auto;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:99px;border:1.5px solid #3a3a45;background:transparent;color:#ffd23f;cursor:pointer;padding:0}
+.rivalThemeBtn svg{width:20px;height:20px}
+.rivalThemeBtn .iconSun{display:none}
+html[data-theme="dark"] .rivalThemeBtn .iconSun{display:block}
+html[data-theme="dark"] .rivalThemeBtn .iconMoon{display:none}
+@media(min-width:900px){.rivalThemeBtn{margin-left:10px}header.top .burger{display:none!important}}
+@media(max-width:899px){header.top .burger{margin-left:10px!important}}
+.tapeSection{position:relative;background:#f3ead9;border-radius:30px;padding:24px 20px 28px;margin:34px 0;box-shadow:0 24px 50px rgba(0,0,0,.4);transform:rotate(.35deg);color:#17130c}
+.tapeSection:before{content:"";position:absolute;top:-11px;left:50%;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe29a,#e8a00c 65%);box-shadow:0 4px 8px rgba(0,0,0,.4)}
+.tapeKicker{font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:#b23c17;margin:0 0 6px}
+.tapeSection textarea{width:100%;min-height:150px;padding:14px;border:1.5px solid #cfc4ab;border-radius:14px;font:inherit;background:#fffdf8;color:#17130c;resize:vertical}
+.tapeBtns{display:grid;gap:10px;margin:12px 0}
+@media(min-width:700px){.tapeBtns{grid-template-columns:repeat(2,1fr)}}
+.tapeBtns button{width:100%}
+.tapeBtns .ghostBtn{margin-top:0}
+.tapePaper{background:#fffdf6;border-radius:6px;padding:22px 18px;margin-top:18px;box-shadow:0 20px 44px rgba(20,33,61,.18);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;transform:perspective(900px) rotateX(1.2deg);transform-origin:top center}
+.tapeHead{text-align:center;border-bottom:2px dashed #cbbfa3;padding-bottom:12px}
+.tapeHead span{letter-spacing:.25em;font-weight:900}
+.tapeHead strong{display:block;font-size:1.25rem;margin:6px;overflow-wrap:anywhere}
+.tapeHead small{color:#6b7280}
+.tapeTotal{display:flex;align-items:baseline;gap:10px;padding:14px 0 4px}
+.tapeTotal strong{font-size:3rem;line-height:1}
+.tapeMean{color:#4b5563;font-size:.9rem}
+.tapeRow{display:block;width:100%;text-align:left;background:transparent;color:#17130c;padding:12px 4px;border-bottom:1px dotted #cbbfa3;border-radius:0}
+.tapeRow:hover{background:#fdf6e3}
+.tapeRowTop{display:flex;justify-content:space-between;gap:12px}
+.tapeBar{display:block;height:9px;background:#eee3cb;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.tapeBar i{display:block;height:100%;background:linear-gradient(90deg,#e4572e,#ffd23f);border-radius:99px;transition:width .6s ease}
+.tapeScale{display:flex;justify-content:space-between;font-size:.72rem;color:#8a7d63}
+.tapeDetail{padding:10px 6px 14px;border-bottom:1px dotted #cbbfa3;font-family:inherit}
+.tapePoint{display:flex;justify-content:space-between;gap:12px;margin:4px 0}
+.tapeDetail blockquote{margin:8px 0;padding:10px 12px;background:#fdf6e3;border-left:4px solid #ffd23f;border-radius:8px;overflow-wrap:anywhere}
+.tapeMissing{color:#b23c17;font-weight:750}
+.tapeCounter{background:#17171c;color:#f3ead9;border-radius:10px;padding:10px 12px}
+.tapeWeak{font-size:1.02rem}
+.tapeFoot{color:#6b7280;font-size:.86rem;text-align:center}
+.launchGrid{display:grid;gap:12px;margin-top:16px}
+@media(min-width:760px){.launchGrid{grid-template-columns:1fr 1fr}}
+.launchCard{background:#fff;border:1px solid #e3d8c3;border-radius:18px;padding:18px}
+.launchCard .price{font-size:2.2rem;font-weight:950;margin:6px 0}
+.launchCard a{display:inline-flex;justify-content:center;width:100%;padding:14px 18px;border-radius:13px;background:#e4572e;color:#fff;font-weight:900;text-decoration:none}
+.launchList{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.launchList li{background:#fff;border:1px solid #e3d8c3;border-radius:14px;padding:12px 14px;display:grid;gap:3px}
+.launchList span{color:#3d4a68}
+.launchList em{font-style:normal;font-weight:900;color:#b23c17;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+/* Dark mode: deep dotted ground, readable cards, receipt paper stays cream. */
+html[data-theme="dark"] body{background:#0e0e12;background-image:radial-gradient(#2b2b36 1.2px,transparent 1.3px);background-size:26px 26px;color:#f3ead9}
+html[data-theme="dark"] .hero.pinned,html[data-theme="dark"] .how,html[data-theme="dark"] .pricing,html[data-theme="dark"] .proof,html[data-theme="dark"] .launch,html[data-theme="dark"] .tapeSection{background:#1b1b22;color:#f3ead9;box-shadow:0 24px 50px rgba(0,0,0,.55)}
+html[data-theme="dark"] .lead,html[data-theme="dark"] .sub,html[data-theme="dark"] .fine,html[data-theme="dark"] footer{color:#c9c2b2}
+html[data-theme="dark"] .gen,html[data-theme="dark"] .cards article,html[data-theme="dark"] .plans article,html[data-theme="dark"] .ledger,html[data-theme="dark"] .launchCard,html[data-theme="dark"] .launchList li{background:#23232c;border-color:#3a3a45;color:#f3ead9}
+html[data-theme="dark"] .launchList span{color:#c9c2b2}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] .tapeSection textarea{background:#14141a;border-color:#3a3a45;color:#f3ead9}
+html[data-theme="dark"] .ghostBtn,html[data-theme="dark"] .ghost{background:#23232c;color:#f3ead9;border-color:#ffd23f}
+html[data-theme="dark"] .menu{background:#1b1b22!important}
+html[data-theme="dark"] .menuItem{color:#f3ead9!important}
+html[data-theme="dark"] .menuSearch{background:#14141a}
+html[data-theme="dark"] .menuSearch input{background:transparent;color:#f3ead9}
+html[data-theme="dark"] .fSection p,html[data-theme="dark"] .rRow p{color:#4b5563}
+/* 3D tape printer stage, first mobile screen. Transform and opacity only. */
+.tapeStage{height:228px;margin:18px 0 4px;perspective:1000px;contain:layout paint}
+.tapeStageInner{position:relative;height:100%;transform-style:preserve-3d;transition:transform .35s ease}
+.printerSlot{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:min(330px,86%);height:26px;border-radius:14px;background:linear-gradient(180deg,#2b2b34,#14141a);box-shadow:0 14px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);z-index:3}
+.printerSlot span{display:block;height:6px;margin:10px 22px;border-radius:99px;background:#050507;box-shadow:inset 0 2px 4px #000}
+.stageTape{position:absolute;top:24px;left:50%;width:min(250px,68%);transform:translateX(-50%) rotateX(7deg);transform-origin:top center;background:#fffdf6;color:#17130c;border-radius:4px;padding:16px 16px 12px;box-shadow:0 26px 44px rgba(0,0,0,.32);font-family:ui-monospace,Menlo,monospace;animation:tapeFeed 5.5s ease-in-out infinite;z-index:2}
+.stageTape>b{letter-spacing:.22em}.stageTape small{display:block;color:#6b7280;margin:2px 0 10px}
+.stageTape p{display:grid;grid-template-columns:58px 1fr 26px;align-items:center;gap:8px;margin:7px 0;font-size:.82rem}
+.stageTape i{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,#e4572e,#ffd23f);width:var(--w);animation:tapeBar 5.5s ease-in-out infinite}
+.stageTape em{display:block;margin-top:10px;color:#b23c17;font-weight:800;font-style:normal;font-size:.82rem}
+.stageCard{position:absolute;top:74px;width:118px;padding:12px;border-radius:14px;font-size:.8rem;font-weight:750;box-shadow:0 20px 36px rgba(0,0,0,.30);z-index:1}
+.stageCard b{display:block;font-size:.92rem;margin-top:3px}
+.stageCardA{left:0;background:#ffd23f;color:#17130c;transform:rotateY(24deg) rotateZ(-6deg);animation:stageFloat 6s ease-in-out infinite}
+.stageCardB{right:0;background:#17171c;color:#f3ead9;transform:rotateY(-24deg) rotateZ(6deg);animation:stageFloat 6s ease-in-out -3s infinite}
+.stageStamp{position:absolute;right:8%;bottom:8px;border:3px solid #178a50;color:#178a50;border-radius:8px;padding:4px 10px;font-weight:950;letter-spacing:.14em;transform:rotate(-9deg);background:rgba(255,253,246,.88);z-index:4;animation:stampPulse 5.5s ease-in-out infinite}
+@keyframes tapeFeed{0%,100%{transform:translateX(-50%) translateY(0) rotateX(7deg)}50%{transform:translateX(-50%) translateY(9px) rotateX(3deg)}}
+@keyframes tapeBar{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14)}}
+@keyframes stageFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes stampPulse{0%,100%{scale:1}50%{scale:1.06}}
+@media(max-width:640px){.hero .tapeStage{order:5;height:216px}.hero .ticks{order:6}.hero .livePanel{order:7}.hero .marquee{order:8}.stageCard{width:104px;top:86px}}
+@media(prefers-reduced-motion:reduce){.stageTape,.stageTape i,.stageCard,.stageStamp{animation:none}.tapeStageInner{transition:none}}
+@media(max-width:640px){
+ .hero.pinned{padding:18px 16px 20px;margin-top:22px}
+ .hero .mascot{display:none}
+ .hero .eyebrow{font-size:.74rem;margin:0}
+ .hero h1{font-size:2.05rem!important;margin:6px 0!important}
+ .hero .lead{font-size:15px!important}
+ .hero .gen{padding:14px;margin-top:10px!important}
+ .hero .gen input,.hero .gen select{padding:12px}
+ .hero .gen button{padding:13px}
+ .hero .tapeStage{height:196px;margin-top:12px}
+ .stageCard{top:70px}
+}
+@media(max-width:640px){
+ .hero .row{grid-template-columns:1fr 124px}
+ .hero .gen .fine{font-size:.8rem;margin:8px 0 0}
+ .hero h1{font-size:1.92rem!important}
+}
+.changeBox{margin-top:22px;background:#fff;border:1px solid #e3d8c3;border-radius:18px;padding:18px}
+.changeBox textarea{width:100%;min-height:120px;padding:14px;border:1.5px solid #cfc4ab;border-radius:14px;font:inherit;background:#fffdf8;color:#17130c;resize:vertical}
+.changePaper:empty{display:none}
+.changeCols{display:grid;gap:12px}
+@media(min-width:700px){.changeCols{grid-template-columns:1fr 1fr}}
+.changeCols h4{margin:10px 0 6px}
+.changeCols ul{margin:0;padding-left:18px}
+.changeCols li{margin:5px 0;overflow-wrap:anywhere}
+.deltaUp{color:#178a50;font-weight:900}.deltaDown{color:#b23c17;font-weight:900}
+html[data-theme="dark"] .changeBox{background:#23232c;border-color:#3a3a45;color:#f3ead9}
+html[data-theme="dark"] .changeBox textarea{background:#14141a;border-color:#3a3a45;color:#f3ead9}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3{color:#f3ead9}
+html[data-theme="dark"] .receipt h3,html[data-theme="dark"] .tapePaper h3{color:#17130c}
+.rivalThemeBtn:hover{background:rgba(255,210,63,.16)}
+html[data-theme="dark"] .eyebrow{color:#ff9a7a}
+html[data-theme="dark"] h1 em{color:#ffd23f}

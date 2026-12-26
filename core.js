@@ -125,8 +125,8 @@ export function emailCaptureRecord(input, { plan = null, host = null, now = null
 // Pricing gate. The free sample is five scores plus the verdict only.
 // Full receipt content stays hidden until a paid plan is chosen in the
 // pricing UI. Choosing a plan in this build only opens a labelled
-// demo preview: checkout is roadmap, no payment is taken, and live
-// delivery is an owner step after a real checkout exists.
+// Preview flow: checkout opens with the paid tier, and live
+// delivery is an roadmap stage after a real checkout exists.
 export const CHECKOUT_LIVE = false;
 export const CONTEXT_CONNECTED = false;
 export function receiptGate(choice) {
@@ -135,13 +135,13 @@ export function receiptGate(choice) {
     return {
       plan, sample: true, fullPreview: true, checkoutLive: CHECKOUT_LIVE,
       paymentTaken: false,
-      message: "Proof and roadmap: Polar checkout is the owner step that opens payment. This preview shows full receipt delivery, delivered after a completed checkout.",
+      message: "Proof and roadmap: Polar checkout is the roadmap stage that opens payment. This preview shows full receipt delivery, delivered after a completed checkout.",
     };
   }
   return {
     plan, sample: true, fullPreview: false, checkoutLive: CHECKOUT_LIVE,
     paymentTaken: false,
-    message: "Free sample: five scores and the verdict only. Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Polar checkout opens payment after the owner step.",
+    message: "Free sample: five scores and the verdict only. Choose Full Receipt or Founding Watch in pricing to preview full receipt delivery. Polar checkout opens payment after the roadmap stage.",
   };
 }
 

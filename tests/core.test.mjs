@@ -253,13 +253,13 @@ test("single bar menu: search on top, modern icons, receipt sheet panel", () => 
   assert.match(navCss, /header\.top\{position:fixed/, "single following bar");
   assert.match(navCss, /top:68px;left:12px;right:12px/, "receipt sheet under bar");
   assert.ok(!html.includes("nav15"), "banned floating layer removed");
-  // Five list items, modern icon, word, then a small arrow.
+  // Six list items, modern icon, word, then a small arrow.
   const items = menu.match(/class="menuItem"/g) || [];
-  assert.equal(items.length, 5);
-  for (const word of ["Sample receipt", "Pricing", "Launch note", "Profit proof", "Print a receipt"]) {
+  assert.equal(items.length, 6);
+  for (const word of ["Sample receipt", "Change Receipt", "Pricing", "Launch note", "Profit proof", "Print a receipt"]) {
     const at = menu.indexOf('class="menuWord">' + word);
     assert.ok(at > 0, "missing menu word " + word);
-    assert.equal((menu.match(/class="menuIcon"/g)||[]).length, 5, "modern icon on every link");
+    assert.equal((menu.match(/class="menuIcon"/g)||[]).length, 6, "modern icon on every link");
     assert.ok(menu.indexOf('class="menuChev"', at) > at, word + " must keep its chevron");
   }
   // Search filters the list in the page script.

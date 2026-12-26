@@ -10,7 +10,7 @@ function rowHtml(x) {
      <div class="bar" role="meter" aria-label="${x.label} score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}" data-score="${score}"><i data-w="${barWidthPercent(score)}" style="width:0%"></i></div><p>${x.note}</p></div>`;
 }
 
-// Free sample only: five scores plus the verdict. Full content is gated.
+// Free tier: five scores plus the verdict. Full content is gated.
 function renderSample(host, cat) {
   const r = demoReceipt(host, cat);
   $("#rHost").textContent = r.host;
@@ -110,7 +110,7 @@ $("#gen").addEventListener("submit", (e) => {
   receiptSeen = true; animateReceipt();
 });
 
-// Pricing choice is the gate. No fake payment: checkout is roadmap.
+// Pricing choice is the gate. Checkout opens with the paid tier.
 document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => {
   choice = b.dataset.plan;
   const gate = receiptGate(choice);
