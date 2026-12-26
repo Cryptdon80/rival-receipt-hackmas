@@ -1,0 +1,56 @@
+/* Contrast repair 26 Dec: paper surfaces keep dark ink in dark theme */
+.gateBtn{background:#b93c17;color:#ffffff}
+.stamp.stamped{color:#065f3a}
+.deltaUp{color:#0f6b3c}
+.fine{color:#454e5e}
+footer{color:#d8d2e4}
+html[data-theme="light"] .barScale span,html[data-theme="light"] .check b{color:#5f5540}
+html[data-theme="dark"] .hero.pinned,html[data-theme="dark"] .how,html[data-theme="dark"] .pricing,html[data-theme="dark"] .proof,html[data-theme="dark"] .launch,html[data-theme="dark"] .tapeSection{background-image:none}
+html[data-theme="dark"] .receipt,html[data-theme="dark"] .tapePaper,html[data-theme="dark"] .notify{background:#fffdf6;color:#17130c}
+html[data-theme="dark"] .receipt h2,html[data-theme="dark"] .receipt h3,html[data-theme="dark"] .receipt h4,html[data-theme="dark"] .receipt p,html[data-theme="dark"] .receipt span,html[data-theme="dark"] .receipt strong,html[data-theme="dark"] .receipt b,html[data-theme="dark"] .receipt small,html[data-theme="dark"] .receipt li,html[data-theme="dark"] .receipt label,
+html[data-theme="dark"] .tapePaper h2,html[data-theme="dark"] .tapePaper h3,html[data-theme="dark"] .tapePaper h4,html[data-theme="dark"] .tapePaper p,html[data-theme="dark"] .tapePaper span,html[data-theme="dark"] .tapePaper strong,html[data-theme="dark"] .tapePaper b,html[data-theme="dark"] .tapePaper small,html[data-theme="dark"] .tapePaper li,html[data-theme="dark"] .tapePaper label,
+html[data-theme="dark"] .notify h2,html[data-theme="dark"] .notify p,html[data-theme="dark"] .notify span,html[data-theme="dark"] .notify label,html[data-theme="dark"] .notify small{color:#17130c}
+html[data-theme="dark"] .receipt .stamp.stamped,html[data-theme="dark"] .tapePaper .stamp.stamped{color:#065f3a}
+html[data-theme="dark"] .receipt .deltaUp{color:#0f6b3c}
+html[data-theme="dark"] .tapeKicker,html[data-theme="dark"] .tapeSection em,html[data-theme="dark"] .launch em{color:#ffb08a}
+html[data-theme="dark"] .jobsLine{color:#d8d2c2}
+html[data-theme="dark"] .fine{color:#d8d2c2}
+html[data-theme="dark"] .notify .fine{color:#454e5e}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#b9c6d6;opacity:1}
+input::placeholder,textarea::placeholder{color:#4c5a72;opacity:1}
+
+input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:none;width:44px;height:26px;min-width:44px;flex:0 0 44px;margin:0;padding:0;border-radius:999px;cursor:pointer;background:transparent;border:2px solid #5b6b7d;position:relative}
+input[type="checkbox"]::after,input[type="radio"]::after{content:"";position:absolute;top:50%;left:3px;width:16px;height:16px;border-radius:50%;background:#5b6b7d;transform:translateY(-50%)}
+input[type="checkbox"]:checked,input[type="radio"]:checked{background:#ffd23f;border-color:#ffd23f}
+input[type="checkbox"]:checked::after,input[type="radio"]:checked::after{left:21px;background:#17130c}
+html[data-theme="dark"] input[type="checkbox"],html[data-theme="dark"] input[type="radio"]{background:transparent;border-color:#aebfd2}
+html[data-theme="dark"] input[type="checkbox"]::after,html[data-theme="dark"] input[type="radio"]::after{background:#aebfd2}
+html[data-theme="dark"] input[type="checkbox"]:checked,html[data-theme="dark"] input[type="radio"]:checked{background:#ffd23f;border-color:#ffd23f}
+html[data-theme="dark"] input[type="checkbox"]:checked::after,html[data-theme="dark"] input[type="radio"]:checked::after{background:#17130c}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:#ffd23f;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:#ffd23f}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#ffffff;border:3px solid #ffd23f}
+input[type="range"]::-moz-range-track{height:8px;border-radius:999px;background:#ffd23f}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffffff;border:3px solid #ffd23f}
+.liveRows span,.liveRows b{color:#3d3627}
+.liveRows b.ok{color:#0f6b3c}
+.barScale span{color:#5f5540}
+.launchCard a{background:#b93c17;color:#ffffff}
+html[data-theme="dark"] .liveTag{background:#17130c;color:#ffd23f}
+html[data-theme="dark"] .tapeCounter,html[data-theme="dark"] .tapeSection b{color:#f3ead9}
+html[data-theme="dark"] .tapePaper b{color:#17130c}
+html[data-theme="dark"] .plans small,html[data-theme="dark"] .pricing small{color:#d8d2c2}
+.liveRows b.ok{background:#0f6b3c;color:#ffffff}
+.scaleTicks span,.barScale span{color:#5f5540!important}
+html[data-theme="dark"] .receipt .liveTag{background:#17130c;color:#ffd23f}
+html[data-theme="dark"] .tapeCounter{color:#f3ead9!important}
+html[data-theme="dark"] .chips span,html[data-theme="dark"] .chips b{color:#17130c}
+html[data-theme="dark"] small{color:#d8d2c2}
+html[data-theme="dark"] .receipt small,html[data-theme="dark"] .tapePaper small,html[data-theme="dark"] .notify small{color:#454e5e}
+html[data-theme="dark"] .gateBtn small,html[data-theme="dark"] .pricing small{color:#17130c}
+.tapeScale{color:#5f5540}
+.tapeScale span{color:#5f5540!important}
+html[data-theme="dark"] .plans small,html[data-theme="dark"] .plan small,html[data-theme="dark"] .pricing small{color:#d8d2c2!important}
+html[data-theme="dark"] .tapeSection .tapeCounter b,html[data-theme="dark"] .tapeCounter b{color:#f3ead9!important}
+.unlock small{color:#17130c!important}
+html[data-theme="dark"] .modelChip{color:#ffd23f}
