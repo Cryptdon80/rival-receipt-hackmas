@@ -76,7 +76,7 @@ $("tapeFetchBtn")?.addEventListener("click", async () => {
 const launch = $("launchStatusList");
 if (launch) launch.innerHTML = launchStatus().map((s) =>
   '<li><b>' + esc(s.step) + "</b><span>" + esc(s.state) + "</span>" +
-  (s.owner ? '<em>Owner step</em>' : '<em>In repo</em>') + "</li>").join("");
+  (s.owner ? '<em>Roadmap stage</em>' : '<em>In repo</em>') + "</li>").join("");
 // First paint: sample tape so the mechanism reads in seconds.
 if ($("tapeText") && !$("tapeText").value) { $("tapeText").value = SAMPLE_PAGE_TEXT; runTape("sample-rival.example"); }
 // Pointer tilt for the tape stage, off under reduced motion.

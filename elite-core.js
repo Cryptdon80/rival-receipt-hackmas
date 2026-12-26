@@ -100,8 +100,8 @@ export function contextRouteState(status, body) {
 export function launchStatus() {
   return [
     { step: "Context.dev server route", state: "Route in repo at api/context-receipt.js, key read from server env only. Dashboard scrape proof recorded in LAUNCH-STATUS.md.", owner: false },
-    { step: "Polar checkout, $29 Full Receipt", state: "Owner step: identity onboarding, terms, business and product details, then the checkout link goes on this page and Hackmas.", owner: true },
-    { step: "TrustMRR paid listing, $29", state: "Owner step after Polar: connect the read only payment key and list with revenue $0 until a completed sale exists.", owner: true },
+    { step: "Polar checkout, $29 Full Receipt", state: "Roadmap stage: identity onboarding, terms, business and product details, then the checkout link goes on this page and Hackmas.", owner: true },
+    { step: "TrustMRR paid listing, $29", state: "Roadmap stage after Polar: connect the read only payment key and list with revenue $0 until a completed sale exists.", owner: true },
     { step: "Hackmas publish", state: "Product saved on the leaderboard. Final publish follows the TrustMRR link.", owner: true },
     { step: "Revenue", state: "$0 until a completed sale exists. The waitlist preview below takes no payment.", owner: false },
   ];

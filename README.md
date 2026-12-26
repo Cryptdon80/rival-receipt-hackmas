@@ -2,11 +2,11 @@
 
 A Hackmas product for DoN. Paste a rival URL, get a receipt style teardown of what they charge, what they promise, where proof is missing, and three counter offers to test this week.
 
-Proof and roadmap: sample receipt, Paid Rival Change Receipt comparing two rival snapshots with quoted added and removed lines, price moves and score deltas, plus Teardown Tape quoted line scoring, profit ledger and the Context.dev server route at api/context-receipt.js run in this build. Owner steps in order: set CONTEXT_DEV_API_KEY in Vercel env, Polar identity onboarding for the $29 Full Receipt checkout, TrustMRR paid listing at $29 with revenue $0 until a completed sale, then Hackmas publish.
+Proof and roadmap: sample receipt, Paid Rival Change Receipt comparing two rival snapshots with quoted added and removed lines, price moves and score deltas, plus Teardown Tape quoted line scoring, profit ledger and the Context.dev server route at api/context-receipt.js run in this build. Roadmap stages in order: set CONTEXT_DEV_API_KEY in Vercel env, Polar identity onboarding for the $29 Full Receipt checkout, TrustMRR paid listing at $29 with revenue $0 until a completed sale, then Hackmas publish.
 
 Score bars use a correct arithmetic scale: the track is 0 to 100 with ticks at 0, 25, 50, 75 and 100, and the fill length equals the score as a percent of the full track, so 50 fills exactly half. Rival strength is the arithmetic mean of the five scores, and the equation is printed on the receipt.
 
-The email capture CTA saves in the browser. Backend mailing list is the next release step. It only saves the address in the visitor's own browser using localStorage, with a remove button, and the page copy says exactly that. Connecting a real email backend is an roadmap stage.
+The email capture CTA saves in the browser. Backend mailing list is the next release step. It only saves the address in the visitor's own browser using localStorage, with a remove button, and the page copy says exactly that. Connecting a real email backend is a roadmap stage.
 
 ## Contest facts checked 2026-12-23
 

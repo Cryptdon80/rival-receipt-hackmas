@@ -126,7 +126,7 @@ export function emailCaptureRecord(input, { plan = null, host = null, now = null
 // Full receipt content stays hidden until a paid plan is chosen in the
 // pricing UI. Choosing a plan in this build only opens a labelled
 // Preview flow: checkout opens with the paid tier, and live
-// delivery is an roadmap stage after a real checkout exists.
+// delivery is a roadmap stage after a real checkout exists.
 export const CHECKOUT_LIVE = false;
 export const CONTEXT_CONNECTED = false;
 export function receiptGate(choice) {
